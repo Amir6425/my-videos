@@ -1,6 +1,8 @@
 // The hook: three brides side by side in a foggy graveyard; on «به قتل رسیدند» they dissolve into three graves.
 import fs from "node:fs";
-const DUR = 5.2, NS = 0.2; // narration starts at 0.2 s
+const DUR = 5.2, NS = 0.2; // the timeline is authored on the original 5.2 s clock…
+const OUT = 4.0; // …and played back remapped onto the faster 4 s narration (see MAP)
+const MAP = [[0, 0], [0.26, 0.11], [1.35, 1.09], [1.68, 1.27], [3.12, 2.55], [3.53, 2.90], [4.6, 3.68], [5.2, 4.0]];
 const W = [["سه", 0.26], ["عروس…", 0.6], ["در", 1.68], ["شب", 1.88], ["عروسی‌شان…", 2.15], ["به", 3.53], ["قتل", 3.70], ["رسیدند!", 3.98]];
 const PAGES = [[0, 2, 0.26, 1.6], [2, 5, 1.68, 3.45], [5, 8, 3.53, DUR]];
 const brides = [
@@ -57,8 +59,8 @@ const html = `<!doctype html>
     text-shadow: 0 4px 14px rgba(0,0,0,0.85), 0 0 3px rgba(0,0,0,0.9); }
   .cap-w { display: inline-block; margin: 0 8px; }
 </style></head><body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="1080" data-height="1920">
-  <div id="scene" class="clip L" data-start="0" data-duration="${DUR}" data-track-index="1">
+<div id="root" data-composition-id="main" data-start="0" data-duration="${OUT}" data-width="1080" data-height="1920">
+  <div id="scene" class="clip L" data-start="0" data-duration="${OUT}" data-track-index="1">
   <svg id="world" class="L" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04060b"/><stop offset="0.6" stop-color="#1a2236"/><stop offset="1" stop-color="#0c0f16"/></linearGradient>
       <radialGradient id="moonG"><stop offset="0" stop-color="#dfe6ff" stop-opacity="0.45"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient>
@@ -82,9 +84,9 @@ const html = `<!doctype html>
     <rect id="flash" width="1080" height="1920" fill="#e8eeff" opacity="0"/>
   </svg>
   </div>
-  <div id="caps" class="clip L" data-start="0" data-duration="${DUR}" data-track-index="2">${cap}</div>
-  <audio id="nar" class="clip" src="assets/audio/narr.mp3" data-start="${NS}" data-duration="4.78" data-track-index="4" data-volume="1"></audio>
-  <audio id="fx" class="clip" src="assets/audio/fx.mp3" data-start="0" data-duration="${DUR}" data-track-index="3" data-volume="0.35"></audio>
+  <div id="caps" class="clip L" data-start="0" data-duration="${OUT}" data-track-index="2">${cap}</div>
+  <audio id="nar" class="clip" src="assets/audio/narr-fast.mp3" data-start="0.05" data-duration="3.92" data-track-index="4" data-volume="1"></audio>
+  <audio id="fx" class="clip" src="assets/audio/fx.mp3" data-start="0" data-duration="${OUT}" data-track-index="3" data-volume="0.35"></audio>
 </div>
 <script>
   window.__timelines = window.__timelines || {};
@@ -103,7 +105,10 @@ const html = `<!doctype html>
   tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.85, duration: 0.05 }, 3.46); tl.to("#flash", { opacity: 0, duration: 0.12 }, 3.51);
   tl.to("#flash", { opacity: 0.4, duration: 0.04 }, 3.66); tl.to("#flash", { opacity: 0, duration: 0.3 }, 3.70);
   ${capJs}
-  window.__timelines["main"] = tl;
+  const outer = gsap.timeline({ paused: true });
+  const MAP = ${JSON.stringify(MAP)};
+  for (let i = 1; i < MAP.length; i++) outer.add(tl.tweenFromTo(MAP[i - 1][0], MAP[i][0], { duration: MAP[i][1] - MAP[i - 1][1], ease: "none", immediateRender: false }), MAP[i - 1][1]);
+  window.__timelines["main"] = outer;
 </script>
 </body></html>`;
 fs.writeFileSync("index.html", html);
