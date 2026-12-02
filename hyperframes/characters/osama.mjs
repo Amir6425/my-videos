@@ -12,6 +12,7 @@ export function head(p = "ob") {
     <path d="M 14,-38 C 30,-50 60,-50 76,-34" stroke="${K}" stroke-width="13" fill="none" stroke-linecap="round"/>
     <path d="M -72,-6 C -60,-20 -30,-20 -18,-6 C -30,4 -60,4 -72,-6 Z" fill="#fff" stroke="${K}" stroke-width="5"/><circle cx="-42" cy="-8" r="10" fill="#2a1a10"/><circle cx="-39" cy="-11" r="3" fill="#fff"/>
     <path d="M 18,-6 C 30,-20 60,-20 72,-6 C 60,4 30,4 18,-6 Z" fill="#fff" stroke="${K}" stroke-width="5"/><circle cx="46" cy="-8" r="10" fill="#2a1a10"/><circle cx="49" cy="-11" r="3" fill="#fff"/>
+    <g id="${p}-lids" opacity="0"><path d="M -76,-8 C -60,-24 -30,-24 -14,-8 C -30,8 -60,8 -76,-8 Z M 14,-8 C 30,-24 60,-24 76,-8 C 60,8 30,8 14,-8 Z" fill="${SKIN}"/><path d="M -72,-4 C -58,4 -32,4 -18,-4 M 18,-4 C 32,4 58,4 72,-4" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round"/></g>
     <path d="M -70,10 C -56,16 -36,16 -22,10 M 22,10 C 36,16 56,16 70,10" stroke="${SKINSH}" stroke-width="4" fill="none"/>
     <path d="M 2,-26 C 4,10 6,40 14,58 C 4,66 -10,66 -18,60" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <!-- beard: from the sideburns down past the chin, dark, grey streaks in the middle -->
