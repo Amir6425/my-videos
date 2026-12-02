@@ -19,12 +19,13 @@ export function head(p = "ob") {
     <defs><radialGradient id="${p}-gb" cx="0.5" cy="0.45" r="0.5"><stop offset="0" stop-color="#9a928a" stop-opacity="0.85"/><stop offset="1" stop-color="#9a928a" stop-opacity="0"/></radialGradient></defs><ellipse cx="0" cy="205" rx="62" ry="86" fill="url(#${p}-gb)"/>${[[-22, 168, -16, 250], [-4, 172, -2, 272], [14, 166, 10, 256], [-34, 150, -30, 214], [30, 150, 26, 214]].map(([a, b, c, d]) => `<path d="M ${a},${b} C ${a + 3},${(b + d) / 2} ${c - 3},${(b + d) / 2} ${c},${d}" stroke="#bdb5ab" stroke-width="3.5" opacity="0.8" fill="none" stroke-linecap="round"/>`).join("")}
     <path d="M -50,82 C -30,70 -10,72 0,78 C 10,72 30,70 50,82 C 36,92 14,90 0,86 C -14,90 -36,92 -50,82 Z" fill="${BEARD}"/>
     <path d="M -26,106 C -10,120 10,120 26,106" stroke="#7a2e26" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <!-- turban: a big white wrap, layered folds -->
-    <path d="M -140,10 C -186,-90 -170,-262 0,-272 C 170,-262 186,-90 140,10 C 128,-40 110,-70 96,-80 C 50,-96 -50,-96 -96,-80 C -110,-70 -128,-40 -140,10 Z" fill="${WHITE}" stroke="${K}" stroke-width="${SW}" stroke-linejoin="round"/>
-    <path d="M -158,-70 C -90,-140 90,-160 162,-100" stroke="${WHITESH}" stroke-width="8" fill="none"/>
-    <path d="M -150,-140 C -60,-206 70,-216 154,-160" stroke="${WHITESH}" stroke-width="8" fill="none"/><path d="M -60,-90 C -20,-150 60,-200 120,-210" stroke="${WHITESH}" stroke-width="7" fill="none"/>
-    <path d="M -110,-196 C -40,-236 60,-236 112,-200" stroke="${WHITESH}" stroke-width="7" fill="none"/>
-    <path d="M -140,10 C -128,-40 -110,-70 -96,-80 C -50,-96 50,-96 96,-80 C 110,-70 128,-40 140,10" stroke="${K}" stroke-width="${SW}" fill="none"/>
+    <!-- turban: a round wrapped dome with a rolled band across the forehead (no points at the sides) -->
+    <path d="M -150,-80 C -172,-196 -100,-276 0,-278 C 100,-276 172,-196 150,-80 Z" fill="${WHITE}" stroke="${K}" stroke-width="${SW}" stroke-linejoin="round"/>
+    <path d="M -146,-150 C -70,-214 70,-224 150,-160" stroke="${WHITESH}" stroke-width="8" fill="none"/>
+    <path d="M -120,-210 C -50,-250 60,-256 124,-214" stroke="${WHITESH}" stroke-width="7" fill="none"/>
+    <path d="M -70,-120 C -30,-180 50,-226 110,-236" stroke="${WHITESH}" stroke-width="7" fill="none"/>
+    <path d="M -158,-74 C -172,-118 -146,-140 -104,-134 C -40,-148 40,-148 104,-134 C 146,-140 172,-118 158,-74 C 150,-44 122,-40 102,-54 C 40,-72 -40,-72 -102,-54 C -122,-40 -150,-44 -158,-74 Z" fill="${WHITE}" stroke="${K}" stroke-width="${SW}" stroke-linejoin="round"/>
+    <path d="M -130,-100 C -60,-118 60,-118 130,-100" stroke="${WHITESH}" stroke-width="7" fill="none" stroke-linecap="round"/>
   </g>`;
 }
 export function body(p = "ob") {
@@ -35,7 +36,7 @@ export function body(p = "ob") {
     <path d="M 120,120 C 140,260 150,440 160,610" stroke="${WHITESH}" stroke-width="10" fill="none"/>
     <path d="M -40,34 L 0,140 L 40,34" stroke="${WHITESH}" stroke-width="6" fill="none"/><path d="M 0,140 L 0,300" stroke="${WHITESH}" stroke-width="5"/>
     <!-- turban tail over the right shoulder -->
-    <path d="M 120,-70 C 160,-10 160,80 140,220 C 132,260 106,262 102,220 C 114,100 110,0 96,-40 Z" fill="${WHITE}" stroke="${K}" stroke-width="${SW}" stroke-linejoin="round"/>
+    <path d="M 128,-60 C 160,-10 160,80 140,220 C 132,260 106,262 102,220 C 114,100 114,10 104,-40 Z" fill="${WHITE}" stroke="${K}" stroke-width="${SW}" stroke-linejoin="round"/>
     <path d="M 108,-10 C 118,60 118,140 110,210" stroke="${WHITESH}" stroke-width="6" fill="none"/>
     <!-- arms: thin, sleeves of the tunic -->
     <path d="M -150,90 C -190,200 -196,330 -184,420" stroke="${K}" stroke-width="34" fill="none" stroke-linecap="round"/><path d="M -150,90 C -190,200 -196,330 -184,420" stroke="${WHITE}" stroke-width="20" fill="none" stroke-linecap="round"/>
