@@ -56,3 +56,21 @@ export function router() {
 export function tumbleweed(id) {
   return `<g id="${id}"><circle r="70" fill="none" stroke="#a8844e" stroke-width="7"/>${[...Array(9)].map((_, i) => { const a = i * 40 * Math.PI / 180; return `<path d="M ${Math.cos(a) * -66},${Math.sin(a) * -66} C ${Math.cos(a + 1) * 30},${Math.sin(a + 1) * 30} ${Math.cos(a + 2) * 40},${Math.sin(a + 2) * 40} ${Math.cos(a) * 66},${Math.sin(a) * 66}" stroke="#8a6a3a" stroke-width="5" fill="none"/>`; }).join("")}</g>`;
 }
+// an agent: round head, neat black hair, sunglasses, black suit and tie
+export function agent(p = "ag", skin = "#e3b48c", tie = "#c4302a") {
+  const SU = "#22252c";
+  return `<g id="${p}">
+    <path d="M -50,560 L -48,760 M 50,560 L 48,760" stroke="${K}" stroke-width="18" stroke-linecap="round"/>
+    <path d="M -80,760 L -36,760 C -30,760 -28,772 -36,778 L -84,778 Z M 80,760 L 36,760 C 30,760 28,772 36,778 L 84,778 Z" fill="${K}"/>
+    <path d="M -110,170 C -150,190 -160,300 -160,440 L -150,600 C -60,616 60,616 150,600 L 160,440 C 160,300 150,190 110,170 C 50,150 -50,150 -110,170 Z" fill="${SU}" ${O}/>
+    <path d="M -46,160 L 0,300 L 46,160 Z" fill="#f4f2ec" ${O}/><path d="M -10,180 L 10,180 L 16,300 L 0,326 L -16,300 Z" fill="${tie}" ${O}/>
+    <path d="M -150,210 C -180,300 -180,380 -160,440" stroke="${K}" stroke-width="32" fill="none" stroke-linecap="round"/><path d="M -150,210 C -180,300 -180,380 -160,440" stroke="${SU}" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <circle cx="-160" cy="456" r="20" fill="${skin}" stroke="${K}" stroke-width="6"/>
+    <g id="${p}-arm"><path d="M 140,206 C 200,220 280,200 330,170" stroke="${K}" stroke-width="32" fill="none" stroke-linecap="round"/><path d="M 140,206 C 200,220 280,200 330,170" stroke="${SU}" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <circle cx="344" cy="164" r="20" fill="${skin}" stroke="${K}" stroke-width="6"/></g>
+    <g id="${p}-head"><circle cx="0" cy="40" r="122" fill="${skin}" ${O}/>
+      <path d="M -120,16 C -128,-76 -50,-96 0,-96 C 70,-96 130,-70 120,10 C 90,-26 40,-34 0,-30 C -40,-34 -96,-24 -120,16 Z" fill="#141010" ${O}/>
+      <path d="M -82,16 L -10,16 L -18,50 C -24,60 -66,60 -74,50 Z M 10,16 L 82,16 L 74,50 C 66,60 24,60 18,50 Z" fill="#101010" ${O}/><path d="M -10,22 L 10,22" stroke="${K}" stroke-width="6"/>
+      <path d="M -20,112 C -6,108 8,108 20,112" stroke="#6e2c2a" stroke-width="6" fill="none" stroke-linecap="round"/></g></g>`;
+}
+export const wifi = (col = "#3a8a4a", r = 1) => `<g transform="scale(${r})"><path d="M -60,-20 C -26,-54 26,-54 60,-20 M -40,0 C -18,-22 18,-22 40,0 M -20,20 C -8,10 8,10 20,20" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="0" cy="38" r="9" fill="${col}"/></g>`;

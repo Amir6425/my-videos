@@ -4,8 +4,9 @@
 import fs from "node:fs";
 const K = "#1b1715", SW = 8;
 const SKIN = "#c8925f", SKINSH = "#ad7a4c", WHITE = "#f3f1ea", WHITESH = "#d9d5ca", BEARD = "#2b2420", GREY = "#8c847c";
-export function head(p = "ob") {
-  return `<g id="${p}-head">
+export function head(p = "ob", o = {}) {
+  const BEARD = o.grey ? "#a49d94" : "#2b2420", STREAK = o.grey ? "#d6d0c6" : "#bdb5ab", MOUST = o.grey ? "#8e877e" : "#2b2420";
+  const h = `<g id="${p}-head">
     <path d="M -108,-60 C -116,60 -90,176 0,188 C 90,176 116,60 108,-60 C 100,-130 -100,-130 -108,-60 Z" fill="${SKIN}" stroke="${K}" stroke-width="${SW}"/>
     <path d="M 70,-80 C 110,-40 112,60 92,120 C 110,60 108,-30 70,-80 Z" fill="${SKINSH}" opacity="0.6"/>
     <path d="M -76,-34 C -60,-50 -30,-50 -14,-38" stroke="${K}" stroke-width="13" fill="none" stroke-linecap="round"/>
@@ -17,7 +18,7 @@ export function head(p = "ob") {
     <path d="M 2,-26 C 4,10 6,40 14,58 C 4,66 -10,66 -18,60" stroke="${K}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <!-- beard: from the sideburns down past the chin, dark, grey streaks in the middle -->
     <path d="M -110,-4 C -112,70 -104,120 -96,160 C -88,230 -50,290 0,296 C 50,290 88,230 96,160 C 104,120 112,70 110,-4 C 100,56 88,90 66,104 C 40,88 -40,88 -66,104 C -88,90 -100,56 -110,-4 Z" fill="${BEARD}" stroke="${K}" stroke-width="${SW}" stroke-linejoin="round"/>
-    <defs><radialGradient id="${p}-gb" cx="0.5" cy="0.45" r="0.5"><stop offset="0" stop-color="#9a928a" stop-opacity="0.85"/><stop offset="1" stop-color="#9a928a" stop-opacity="0"/></radialGradient></defs><ellipse cx="0" cy="205" rx="62" ry="86" fill="url(#${p}-gb)"/>${[[-22, 168, -16, 250], [-4, 172, -2, 272], [14, 166, 10, 256], [-34, 150, -30, 214], [30, 150, 26, 214]].map(([a, b, c, d]) => `<path d="M ${a},${b} C ${a + 3},${(b + d) / 2} ${c - 3},${(b + d) / 2} ${c},${d}" stroke="#bdb5ab" stroke-width="3.5" opacity="0.8" fill="none" stroke-linecap="round"/>`).join("")}
+    <defs><radialGradient id="${p}-gb" cx="0.5" cy="0.45" r="0.5"><stop offset="0" stop-color="${o.grey ? "#e2ddd4" : "#9a928a"}" stop-opacity="0.85"/><stop offset="1" stop-color="${o.grey ? "#e2ddd4" : "#9a928a"}" stop-opacity="0"/></radialGradient></defs><ellipse cx="0" cy="205" rx="62" ry="86" fill="url(#${p}-gb)"/>${[[-22, 168, -16, 250], [-4, 172, -2, 272], [14, 166, 10, 256], [-34, 150, -30, 214], [30, 150, 26, 214]].map(([a, b, c, d]) => `<path d="M ${a},${b} C ${a + 3},${(b + d) / 2} ${c - 3},${(b + d) / 2} ${c},${d}" stroke="${STREAK}" stroke-width="3.5" opacity="0.8" fill="none" stroke-linecap="round"/>`).join("")}
     <path d="M -50,82 C -30,70 -10,72 0,78 C 10,72 30,70 50,82 C 36,92 14,90 0,86 C -14,90 -36,92 -50,82 Z" fill="${BEARD}"/>
     <path d="M -26,106 C -10,120 10,120 26,106" stroke="#7a2e26" stroke-width="7" fill="none" stroke-linecap="round"/>
     <!-- turban: a round wrapped dome with a rolled band across the forehead (no points at the sides) -->
@@ -28,6 +29,10 @@ export function head(p = "ob") {
     <path d="M -158,-74 C -172,-118 -146,-140 -104,-134 C -40,-148 40,-148 104,-134 C 146,-140 172,-118 158,-74 C 150,-44 122,-40 102,-54 C 40,-72 -40,-72 -102,-54 C -122,-40 -150,-44 -158,-74 Z" fill="${WHITE}" stroke="${K}" stroke-width="${SW}" stroke-linejoin="round"/>
     <path d="M -130,-100 C -60,-118 60,-118 130,-100" stroke="${WHITESH}" stroke-width="7" fill="none" stroke-linecap="round"/>
   </g>`;
+  let out = h;
+  if (o.angry) out = out.replace(/<path d="M -76,-34 C -60,-50 -30,-50 -14,-38"/, '<path d="M -78,-48 C -60,-44 -34,-34 -14,-24"').replace(/<path d="M 14,-38 C 30,-50 60,-50 76,-34"/, '<path d="M 14,-24 C 34,-34 60,-44 78,-48"');
+  if (o.beanie) out = out.replace(/<!-- turban:[\s\S]*$/, `<path d="M -128,-40 C -140,-200 140,-200 128,-40 Z" fill="#2c3038" stroke="${K}" stroke-width="${SW}"/>${[-80, -40, 0, 40, 80].map((x) => `<path d="M ${x},-150 L ${x * 1.1},-50" stroke="#20232a" stroke-width="6"/>`).join("")}<rect x="-140" y="-70" width="280" height="54" rx="22" fill="#363b45" stroke="${K}" stroke-width="${SW}"/></g>`);
+  return out;
 }
 export function body(p = "ob") {
   return `<g id="${p}-body">
@@ -45,7 +50,7 @@ export function body(p = "ob") {
     <circle cx="-184" cy="440" r="22" fill="${SKIN}" stroke="${K}" stroke-width="6"/><circle cx="188" cy="440" r="22" fill="${SKIN}" stroke="${K}" stroke-width="6"/>
   </g>`;
 }
-export const osama = (p = "ob") => `<g>${body(p).replace(`<g id="${p}-body">`, `<g id="${p}-body" transform="translate(0,170)">`)}<g transform="translate(0,0)">${head(p)}</g></g>`;
+export const osama = (p = "ob", o = {}) => `<g>${body(p).replace(`<g id="${p}-body">`, `<g id="${p}-body" transform="translate(0,170)">`)}<g transform="translate(0,0)">${head(p, o)}</g></g>`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200">

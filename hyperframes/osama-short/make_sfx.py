@@ -12,6 +12,12 @@ S = {
   "thud": lambda: (np.sin(2 * np.pi * 80 * k(0.35) * (1 - 0.3 * k(0.35))) * np.exp(-k(0.35) * 14) + bp(rng.standard_normal(int(0.35 * SR)), 100, 1500) * np.exp(-k(0.35) * 30) * 0.4),
   "snip": lambda: np.concatenate([bp(rng.standard_normal(int(0.04 * SR)), 3000, 9000) * np.exp(-k(0.04) * 80), np.zeros(int(0.06 * SR)), bp(rng.standard_normal(int(0.04 * SR)), 3000, 9000) * np.exp(-k(0.04) * 80)]) * 0.9,
   "scribble": lambda: bp(rng.standard_normal(int(1.3 * SR)), 2000, 8000) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 7 * k(1.3)))) * env(int(1.3 * SR), 0.05, 0.1) * 0.25,
+  "truck": lambda: (bp(rng.standard_normal(int(2.8 * SR)), 60, 400) * 1.6 + np.sin(2 * np.pi * 55 * k(2.8)) * 0.2) * np.sin(np.linspace(0, np.pi, int(2.8 * SR))) * 0.6,
+  "fire": lambda: (bp(rng.standard_normal(int(2.2 * SR)), 300, 4000) * (0.4 + 0.6 * (rng.random(int(2.2 * SR)) > 0.995)) ) * env(int(2.2 * SR), 0.2, 0.4) * 0.5,
+  "click": lambda: bp(rng.standard_normal(int(0.03 * SR)), 2000, 8000) * np.exp(-k(0.03) * 200) * 0.8,
+  "brush": lambda: bp(rng.standard_normal(int(1.5 * SR)), 1500, 7000) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 2 * k(1.5)))) * env(int(1.5 * SR), 0.05, 0.1) * 0.3,
+  "sting": lambda: (np.sin(2 * np.pi * 110 * k(0.9)) + np.sin(2 * np.pi * 116.5 * k(0.9)) + 0.5 * np.sin(2 * np.pi * 220 * k(0.9))) * np.exp(-k(0.9) * 4) * 0.35,
+  "marker": lambda: bp(rng.standard_normal(int(0.6 * SR)), 1000, 5000) * env(int(0.6 * SR), 0.02, 0.1) * 0.35,
   "wind": lambda: bp(rng.standard_normal(int(1.0 * SR)), 200, 1200) * np.sin(np.linspace(0, np.pi, int(1.0 * SR))) * 0.5,
 }
 for name, t in C["cues"]:
