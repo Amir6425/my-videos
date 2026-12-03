@@ -9,7 +9,7 @@ const LINES = [
   ["همیشه اون گوشه موشه‌ها بودم", 17, 22.5],
   ["تشویق می‌کردم، تشویق نمی‌شدم", 22.5, 31],
   ["اما بیشتر از اون‌چیزی که اون بیرون جریان داشت، توی ذهنم داشتم زندگی می‌کردم.", 31, 38.5],
-  ["اون تو همه‌چی خوب بود.", 38.5, 43.5],
+  ["اون توو همه‌چی خوب بود.", 38.5, 43.5],
   ["آدم مهمی بودم.", 43.5, 48.5],
   ["مدیر یه شرکت بزرگ", 48.5, 54],
   ["رئیس یه باند مهم", 54, 59.5],
@@ -17,6 +17,10 @@ const LINES = [
   ["دیگه معمولی نبودم", 65.5, 73, true],
 ];
 const DUR = 73;
+const NS = 0.3, STARTS = [0.08, 3.12, 6.08, 9.3, 12.5, 15.52, 21.1, 23.0, 24.68, 26.72, 28.6, 32.07];
+const NB = STARTS.map((t, i) => (i ? +(NS + t - 0.15).toFixed(2) : 0)), NDUR = +(NS + 33.76 + 2.4).toFixed(2);
+const MAP = [...LINES.map(([, a], i) => [a, NB[i]]), [26.2, +(NS + 14.08 - 0.1).toFixed(2)], [DUR, NDUR]].sort((x, y) => x[0] - y[0]);
+const remap = (t) => { for (let i = 1; i < MAP.length; i++) if (t <= MAP[i][0]) { const [a, A] = MAP[i - 1], [b, B] = MAP[i]; return +(A + (t - a) / (b - a) * (B - A)).toFixed(3); } return NDUR; };
 const st = (c = WH, w = LW) => `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 // a line-art person; (0,0) = feet on the ground, ~250 tall at s=1
 function man(id, { c = WH, arms = "down", mood = "", glow = false, fill = "#000", tie = false, hat = "" } = {}) {
@@ -195,18 +199,21 @@ const html = `<!doctype html>
 
 .big { top: 470px !important; font-size: 96px !important; left: 0 !important; right: 0 !important; text-shadow: 0 0 30px rgba(255,255,255,0.35) !important; }
 .t { position: absolute; left: 220px; right: 220px; top: 50px; line-height: 1.5; text-align: center; direction: rtl; font-family: "IRANSans"; font-weight: 900; font-size: 50px; color: #f4f4f4; opacity: 0; text-shadow: 0 0 18px rgba(255,255,255,0.25); }</style></head><body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="${W}" data-height="${H}">
-${scenes.map((s) => `  <div class="clip L" data-start="${s.t0}" data-duration="${s.t1 - s.t0}" data-track-index="1"><svg class="L" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
+<div id="root" data-composition-id="main" data-start="0" data-duration="${NDUR}" data-width="${W}" data-height="${H}">
+${scenes.map((s) => `  <div class="clip L" data-start="${remap(s.t0)}" data-duration="${(remap(s.t1) - remap(s.t0)).toFixed(3)}" data-track-index="1"><svg class="L" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <filter id="glowR" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <g id="${s.id}"><g id="${s.id}-z">${s.svg}</g></g></svg></div>`).join("\n")}
-  <div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="2"><div style="position:absolute;left:0;top:0;width:${W}px;height:190px;background:linear-gradient(#000 55%, rgba(0,0,0,0))"></div>${titles}</div>
+  <audio id="nar" class="clip" src="assets/audio/narr.mp3" data-start="${NS}" data-duration="33.68" data-track-index="3" data-volume="1"></audio>
+  <div class="clip L" data-start="0" data-duration="${NDUR}" data-track-index="2"><div style="position:absolute;left:0;top:0;width:${W}px;height:190px;background:linear-gradient(#000 55%, rgba(0,0,0,0))"></div>${titles}</div>
 </div>
 <script>
   window.__timelines = window.__timelines || {};
   const tl = gsap.timeline({ paused: true });
   ${js.join("\n  ")}
-  window.__timelines["main"] = tl;
+  const outer = gsap.timeline({ paused: true }), MAP = ${JSON.stringify(MAP)};
+  for (let i = 1; i < MAP.length; i++) outer.add(tl.tweenFromTo(MAP[i - 1][0], MAP[i][0], { duration: MAP[i][1] - MAP[i - 1][1], ease: "none", immediateRender: false }), MAP[i - 1][1]);
+  window.__timelines["main"] = outer;
 </script></body></html>`;
 fs.writeFileSync("index.html", html);
 console.log("ok", DUR);
