@@ -17,11 +17,11 @@ ${[...Array(14)].map((_, i) => `<path d="M 540,760 L ${540 + Math.cos(i * 0.449)
 <g transform="translate(760,1230) scale(0.8)">${house}</g>
 <rect y="1150" width="1080" height="420" fill="#e2d6b8" ${O}/>${wire(1150)}
 <rect y="1560" width="1080" height="360" fill="#cdb48a"/><path d="M 0,1560 L 1080,1560" ${O}/>
-<g transform="translate(860,620)"><circle r="120" fill="#fff" ${O}/>${wifi("#2f8a46", 1.3)}<path d="M -96,-96 L 96,96" stroke="#d6312a" stroke-width="26" stroke-linecap="round"/></g>
-<ellipse cx="430" cy="1640" rx="300" ry="34" fill="#000" opacity="0.18"/>
-<g transform="translate(430,760) scale(1.0)">${osama("cv", { angry: true })}</g>
+<g transform="translate(850,720) scale(0.85)"><circle r="120" fill="#fff" ${O}/>${wifi("#2f8a46", 1.3)}<path d="M -96,-96 L 96,96" stroke="#d6312a" stroke-width="26" stroke-linecap="round"/></g>
+<ellipse cx="450" cy="1625" rx="220" ry="28" fill="#000" opacity="0.18"/>
+<g transform="translate(450,930) scale(0.72)">${osama("cv", { angry: true })}</g>
 <rect width="1080" height="1920" fill="url(#vig)"/>
-${title(390, "اینترنت لوش داد!", 128, "#ffd23a")}
-${title(1500, "بن لادن چطور پیدا شد؟", 82, "#ffffff")}
+${title(360, "FBI چجوری", 100, "#ffd23a")}
+${title(490, "بن‌لادن رو پیدا کرد؟", 92, "#ffffff")}
 </svg>`;
 fs.writeFileSync("cover.html", `<!doctype html><html><body style="margin:0;background:#000">${svg}</body></html>`);
