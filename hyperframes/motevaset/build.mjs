@@ -43,7 +43,7 @@ const sun = `<g><circle r="34" fill="#000" ${st()}/>${[...Array(8)].map((_, i) =
 S("s1", 0, 6, `${ground()}
   <g id="s1-L"><rect x="430" y="820" width="180" height="80" fill="#000" ${st()}/>${at(520, 820, 0.95, man("m1a", { arms: "up", mood: "happy" }))}<g transform="translate(592,568)">${trophy}</g><g transform="translate(220,880)">${chart}</g>${label(520, 960, "موفق")}</g>
   <g id="s1-R"><g transform="translate(1600,900)">${palm}</g>${at(1400, 900, 0.95, man("m1b", { arms: "up", mood: "shades" }))}<g id="s1-notes">${note(1300, 560)}${note(1500, 520)}${note(1260, 690)}</g><g transform="translate(1700,250)">${sun}</g>${label(1420, 960, "خوشگذران")}</g>
-  <g id="s1-M">${at(960, 900, 1.0, man("m1c"))}</g>
+  <g id="s1-M">${at(960, 900, 1.0, man("m1c", { c: RED }), 'filter="url(#glowR)"')}</g>
   <path d="M 520,1010 L 1420,1010" ${st("#8a8a8a", 2)}/>${[520, 740, 960, 1180, 1420].map((x) => `<path d="M ${x},998 L ${x},1022" ${st("#8a8a8a", 2)}/>`).join("")}
   <circle id="s1-dot" cx="520" cy="1010" r="14" fill="${WH}" filter="url(#glow)"/>`);
 js.push(`tl.fromTo("#s1-L", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.8 }, 0.5); tl.fromTo("#s1-R", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.8 }, 1.0);
@@ -57,18 +57,18 @@ S("s2", 6, 11.5, `${ground()}<path id="s2-spot" d="M 900,140 L 1020,140 L 1150,9
   ${at(960, 900, 1.05, man("m2s", { arms: "up", mood: "happy" }), 'filter="url(#glow)"')}
   ${[...Array(10)].map((_, i) => { const a = (-90 + (i - 4.5) * 22) * Math.PI / 180; return `<path class="s2-ray" d="M ${960 + Math.cos(a) * 190},${640 + Math.sin(a) * 190} L ${960 + Math.cos(a) * 240},${640 + Math.sin(a) * 240}" ${st()}/>`; }).join("")}
   ${crowd2.map(([x, y, d], i) => `<g class="s2-c" data-d="${d}">${at(x, y, 0.8, man("m2c" + i, { arms: i % 3 ? "down" : "up", mood: "happy" }))}</g>`).join("")}
-  <g id="s2-me" opacity="0.45">${at(1720, 900, 0.7, man("m2me"))}</g>`);
+  <g id="s2-me" opacity="0.9">${at(1720, 900, 0.7, man("m2me", { c: RED, mood: "sad" }), 'filter="url(#glowR)"')}</g>`);
 js.push(`tl.fromTo("#s2-spot", { opacity: 0 }, { opacity: 0.08, duration: 0.6 }, 6.3);
   tl.fromTo(".s2-c", { x: (i, el) => (el.dataset.d === "-1" ? -260 : 260), opacity: 0 }, { x: 0, opacity: 1, duration: 1.0, stagger: 0.12, ease: "power2.out" }, 6.6);
   tl.fromTo(".s2-ray", { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.04 }, 7.4); tl.to(".s2-ray", { opacity: 0.3, duration: 0.5, yoyo: true, repeat: 5 }, 7.9);
-  tl.fromTo("#s2-me", { opacity: 0 }, { opacity: 0.45, duration: 0.8 }, 8.6);`);
+  tl.fromTo("#s2-me", { opacity: 0 }, { opacity: 0.9, duration: 0.8 }, 8.6);`);
 
 // 3 · not bad enough to hurt anyone — a bully shouting at someone small, crossed out; me, harmless, off to the side
 S("s3", 11.5, 17, `${ground()}
   <g id="s3-bad">${at(640, 900, 1.05, man("m3b", { arms: "point", mood: "angry" }))}${[0, 1, 2].map((i) => `<path d="M ${790 + i * 6},${640 + i * 40} l 40,-14 l -12,24 l 44,-14" ${st()} fill="none"/>`).join("")}
     ${at(1000, 900, 0.72, man("m3v", { mood: "sad" }))}<path d="M 1032,700 c -6,10 -6,16 0,20 c 6,-4 6,-10 0,-20 Z" fill="${WH}"/></g>
   <g id="s3-x"><path d="M 480,420 L 1140,960 M 1140,420 L 480,960" stroke="${RED}" stroke-width="12" stroke-linecap="round"/></g>
-  <g id="s3-me">${at(1500, 900, 0.95, man("m3me", { arms: "hips" }))}</g>`);
+  <g id="s3-me">${at(1500, 900, 0.95, man("m3me", { c: RED, arms: "hips" }), 'filter="url(#glowR)"')}</g>`);
 js.push(`tl.fromTo("#s3-bad", { opacity: 0 }, { opacity: 1, duration: 0.7 }, 11.8);
   tl.fromTo("#s3-x path", { strokeDasharray: 860, strokeDashoffset: 860 }, { strokeDashoffset: 0, duration: 0.5, stagger: 0.2 }, 13.6);
   tl.to("#s3-bad", { opacity: 0.35, duration: 0.6 }, 14.2); tl.fromTo("#s3-me", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8 }, 14.6);`);
@@ -76,17 +76,17 @@ js.push(`tl.fromTo("#s3-bad", { opacity: 0 }, { opacity: 1, duration: 0.7 }, 11.
 // 4 · always somewhere in the corner — a big crowd, one red figure in the corner; the camera drifts to it
 const cols = 13, rows = 5, gx = 128, gy = 150;
 S("s4", 17, 22.5, `<g id="s4-cam">${[...Array(rows)].map((_, r) => [...Array(cols)].map((_, c) => { const me = r === rows - 1 && c === cols - 1; const x = 200 + c * gx + (r % 2) * 40, y = 400 + r * gy;
-    return at(x, y, 0.5, man(`m4_${r}_${c}`, { c: me ? RED : "#cfcfcf", arms: (r * 7 + c) % 5 ? "down" : "up" }), me ? 'filter="url(#glowR)"' : ""); }).join("")).join("")}</g>`);
+    return at(x, y, 0.5, man(`m4_${r}_${c}`, { c: me ? RED : "#cfcfcf", arms: me ? "down" : "up" }), me ? 'filter="url(#glowR)"' : ""); }).join("")).join("")}</g>`);
 js.push(`tl.fromTo("#s4-cam", { scale: 1, transformOrigin: "1810px 1000px" }, { scale: 1.9, transformOrigin: "1810px 1000px", duration: 4.6, ease: "power1.inOut" }, 17.6);`);
 
 // 5 · I clapped, I was never clapped for — two stages side by side: me clapping in the audience (green tick), me on stage alone (red cross)
-const stage = (x0) => `<rect x="${x0 + 60}" y="560" width="620" height="40" fill="#000" ${st()}/><rect x="${x0 + 420}" y="300" width="240" height="160" fill="#000" ${st()}/><path d="M ${x0 + 450},420 L ${x0 + 500},380 L ${x0 + 540},400 L ${x0 + 620},330" ${st()} fill="none"/>`;
+const stage = (x0, down = false) => `<rect x="${x0 + 60}" y="560" width="620" height="40" fill="#000" ${st()}/><rect x="${x0 + 420}" y="300" width="240" height="160" fill="#000" ${st()}/>${down ? `<path d="M ${x0 + 450},330 L ${x0 + 510},380 L ${x0 + 550},360 L ${x0 + 620},430" ${st()} fill="none"/><path d="M ${x0 + 600},430 L ${x0 + 620},430 L ${x0 + 620},410" ${st()} fill="none"/>` : `<path d="M ${x0 + 450},420 L ${x0 + 500},380 L ${x0 + 540},400 L ${x0 + 620},330" ${st()} fill="none"/>`}`;
 const seats = (x0, red, clap) => [0, 1, 2, 3].map((i) => { const isMe = red === i; return `<g class="${clap ? "s5-aud" : "s5-aud2"}">${at(x0 + 130 + i * 160, 960, 0.62, man(`m5${clap ? "a" : "b"}${i}`, { c: isMe ? RED : WH, arms: clap ? "clap" : "down", mood: clap ? "happy" : "" }), isMe ? 'filter="url(#glowR)"' : "")}</g>`; }).join("");
 S("s5", 22.5, 31, `<path d="M 960,140 L 960,1030" ${st("#6a6a6a", 2)}/>
   <g id="s5-L">${stage(60)}${at(330, 560, 0.75, man("m5pL", { arms: "up", mood: "happy" }))}${seats(60, 2, true)}
     ${[0, 1, 2, 3].map((i) => `<g class="s5-cm"><path d="M ${200 + i * 160},740 l -14,-14 M ${226 + i * 160},740 l 14,-14 M ${213 + i * 160},734 l 0,-18" ${st()}/></g>`).join("")}
     <g id="s5-tick" transform="translate(500,210)"><circle r="56" fill="#000" stroke="${GREEN}" stroke-width="6"/><path d="M -26,0 L -6,22 L 28,-20" stroke="${GREEN}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>
-  <g id="s5-R">${stage(1020)}${at(1290, 560, 0.75, man("m5pR", { c: RED, mood: "sad" }), 'filter="url(#glowR)"')}${seats(1020, -1, false)}
+  <g id="s5-R">${stage(1020, true)}${at(1290, 560, 0.75, man("m5pR", { c: RED, mood: "sad" }), 'filter="url(#glowR)"')}${seats(1020, -1, false)}
     <g id="s5-x" transform="translate(1460,210)"><circle r="56" fill="#000" stroke="${RED}" stroke-width="6"/><path d="M -22,-22 L 22,22 M 22,-22 L -22,22" stroke="${RED}" stroke-width="10" stroke-linecap="round"/></g></g>`);
 js.push(`tl.fromTo("#s5-L", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 22.8);
   tl.fromTo("#s5-tick", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, transformOrigin: "50% 50%", duration: 0.4, ease: "back.out(2)" }, 23.8);
