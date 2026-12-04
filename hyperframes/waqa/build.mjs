@@ -8,7 +8,7 @@ const LINES = [
   ["اگه میشه بمون", "", 4.6, 6.9, CY_, "بمون"],
   ["بری جونمو می‌بری", "پشت سرت", 7.0, 11.1, PK, "سرعت فرار"],
   ["نرو", "جونِ دوتامون", 11.2, 13.7, PK, "نرو"],
-  ["از خیال دل کندن", "", 13.8, 16.9, RD, ""],
+  ["از خیال تو دل کندن", "", 13.8, 16.9, RD, ""],
   ["از تصورشم", "می‌میرم من", 17.0, 22.4, RD, "تنها"],
 ];
 // trajectories, one sample per frame, around the centre of mass (deterministic)
@@ -36,7 +36,7 @@ const html = `<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta
 <style>@font-face { font-family: "IRANSans"; src: url('assets/fonts/IRANSans-Black.ttf') format('truetype'); font-weight: 900; }
 * { margin: 0; padding: 0; } html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #060a14; } #root { position: relative; width: ${W}px; height: ${H}px; overflow: hidden; }
 .L { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; }
-.ly { position: absolute; left: 60px; right: 60px; top: 230px; text-align: center; direction: rtl; font-family: "IRANSans"; font-weight: 900; font-size: 66px; line-height: 1.45; opacity: 0; }
+.ly { position: absolute; left: 60px; right: 60px; top: 230px; text-align: center; direction: rtl; font-family: "IRANSans"; font-weight: 900; font-size: 50px; line-height: 1.5; opacity: 0; }
 .fx { font-family: "Times New Roman", serif; font-style: italic; }</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="${W}" data-height="${H}">
 <div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="1">
@@ -65,10 +65,10 @@ const html = `<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta
     <text x="0" y="-24" font-family="IRANSans" font-weight="900" font-size="30" fill="#c8b07a" text-anchor="middle">مسئله‌ی دوجسمی · گرانش</text>
     <text id="f1" x="0" y="44" class="fx" font-size="54" fill="#e8dcc0" text-anchor="middle">F = G m₁m₂ / r²</text>
     <text id="f2" x="0" y="118" class="fx" font-size="46" fill="#8a7e64" text-anchor="middle">v<tspan font-size="30" dy="10">esc</tspan><tspan dy="-10"> = √(2GM / r)</tspan></text></g>
-  <g transform="translate(${CX},1790)" opacity="0.6"><path d="M -22,24 L 0,-26 L 22,24 M -12,4 L 12,4" stroke="#d0d8e8" stroke-width="3" fill="none"/><circle cx="0" cy="-38" r="3" fill="#d0d8e8"/></g>
+  <text x="${CX}" y="1790" font-family="IRANSans" font-weight="900" font-size="30" fill="#d0d8e8" opacity="0.6" text-anchor="middle" letter-spacing="2">NotHappy</text>
   <rect width="${W}" height="${H}" fill="url(#vig)"/>
 </svg></div>
-<div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="2">${LINES.map(([a, b, , , c], i) => `<div class="ly" id="ly${i}" style="color:${c};text-shadow:0 0 22px ${c}88">${a}${b ? `<br><span style="font-size:58px">${b}</span>` : ""}</div>`).join("")}</div>
+<div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="2">${LINES.map(([a, b, , , c], i) => `<div class="ly" id="ly${i}" style="color:${c};text-shadow:0 0 22px ${c}88">${a}${b ? `<br><span style="font-size:44px">${b}</span>` : ""}</div>`).join("")}</div>
 <audio id="song" class="clip" src="assets/audio/song.mp3" data-start="0" data-duration="${DUR}" data-track-index="3" data-volume="1"></audio>
 </div>
 <script>
