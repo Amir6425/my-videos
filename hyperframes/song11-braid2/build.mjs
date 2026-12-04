@@ -41,16 +41,18 @@ const html = `<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta
   <marker id="arT" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0,0 L 10,5 L 0,10 Z" fill="#e8d2c4"/></marker>
   <marker id="arw" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0,0 L 10,5 L 0,10 Z" fill="${ME}"/></marker></defs>
   <rect width="${W}" height="${H}" fill="url(#bgG)"/><circle cx="560" cy="1080" r="600" fill="url(#neb)"/><circle cx="900" cy="560" r="320" fill="url(#neb2)"/>${stars}
-  <path d="M 120,1290 L 960,1290" stroke="#e8d2c4" stroke-width="3" opacity="0.6" marker-end="url(#arT)"/>
-  <text x="960" y="1328" font-family="IRANSans" font-weight="900" font-size="22" fill="#8a6a86" text-anchor="end">زمان</text>
-  ${[1, 2, 3].map((l) => `<text x="100" y="${940 + (l - 1) * 110 + 10}" class="fx" font-size="30" fill="#5a4a66" text-anchor="end">${l}</text>`).join("")}
+  <path d="M 120,1230 L 960,1230" stroke="#e8d2c4" stroke-width="3" opacity="0.6" marker-end="url(#arT)"/>
+  <text x="960" y="1268" font-family="IRANSans" font-weight="900" font-size="22" fill="#8a6a86" text-anchor="end">زمان</text>
+  ${[1, 2, 3].map((l) => `<text x="100" y="${880 + (l - 1) * 110 + 10}" class="fx" font-size="30" fill="#5a4a66" text-anchor="end">${l}</text>`).join("")}
   <g id="strands"></g>
   <circle id="hMe" r="11" fill="#e8f6ff" stroke="${ME}" stroke-width="4" filter="url(#gl2)"/><circle id="hYou" r="11" fill="#fff4dc" stroke="${YOU}" stroke-width="4" filter="url(#gl2)"/><circle id="hHim" r="11" fill="#ffe0e0" stroke="${HIM}" stroke-width="4" filter="url(#gl2)" opacity="0"/>
   <text id="tMe" font-family="IRANSans" font-weight="900" font-size="40" fill="${ME}">من</text><text id="tYou" font-family="IRANSans" font-weight="900" font-size="40" fill="${YOU}">تو</text><text id="tHim" font-family="IRANSans" font-weight="900" font-size="40" fill="${HIM}" opacity="0">اون</text>
-  <text id="word" x="540" y="1370" class="fx" font-size="32" fill="#c9b8a4" text-anchor="middle" direction="ltr">β =</text>
-  <text id="fb" x="540" y="1418" class="fx" font-size="34" fill="#f0e2cc" text-anchor="middle" direction="ltr">σ₁σ₂σ₁ = σ₂σ₁σ₂</text>
-  <text x="540" y="1450" font-family="IRANSans" font-weight="900" font-size="20" fill="#9a7a6a" text-anchor="middle">رابطه‌ی گروه بافت آرتین</text>
-  <text x="540" y="1496" font-family="IRANSans" font-weight="900" font-size="22" fill="#e8d2c4" opacity="0.45" text-anchor="middle" letter-spacing="3">NotHappy</text>
+  <text id="word" x="540" y="1312" class="fx" font-size="38" fill="#c9b8a4" text-anchor="middle" direction="ltr">β =</text>
+  <text id="fb" x="540" y="1370" class="fx" font-size="44" fill="#f0e2cc" text-anchor="middle" direction="ltr">σ₁σ₂σ₁ = σ₂σ₁σ₂</text>
+  <text x="540" y="1410" font-family="IRANSans" font-weight="900" font-size="26" fill="#b08a76" text-anchor="middle">رابطه‌ی گروه بافت آرتین</text>
+  <rect x="150" y="1438" width="780" height="70" rx="35" fill="#140c1c" stroke="#ffc96b" stroke-width="2.5" opacity="0.95"/>
+  <text x="540" y="1484" font-family="IRANSans" font-weight="900" font-size="29" fill="#f4e6dc" text-anchor="middle" direction="rtl">دانلود ریمیکس با کد <tspan fill="#ffc96b">1190</tspan> از چنل تِل <tspan fill="#c9a88a" font-size="25">(لینک چنل در بایو پیج)</tspan></text>
+  <text x="540" y="1552" font-family="IRANSans" font-weight="900" font-size="24" fill="#e8d2c4" opacity="0.5" text-anchor="middle" letter-spacing="3">NotHappy</text>
   <rect width="${W}" height="${H}" fill="url(#vig)"/><rect width="${W}" height="${H}" filter="url(#grain)"/>
 </svg></div>
 <div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="2"><div class="hd" id="hd">وقتی میگه: <b>«بهم ثابت کن چیکار کردم!»</b></div>${CARDS.map(([ls], i) => { const c = i < 2 ? ME : i < 4 ? YOU : HIM;
@@ -62,7 +64,7 @@ window.__timelines = window.__timelines || {};
 const tl = gsap.timeline({ paused: true });
 const CARDS = ${JSON.stringify(CARDS)}, AX = ${AX}, AY = ${AY};
 const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
-const LY = (l) => 940 + (l - 1) * 110, VX = 120, HEADX = 760, BG = "#0d0815";
+const LY = (l) => 880 + (l - 1) * 110, VX = 120, HEADX = 760, BG = "#0d0815";
 const WX = (s) => 170 + s * VX;
 // the braid word: when and where each crossing happens
 const EV = [];
@@ -76,7 +78,7 @@ function laneState(s) { const L = [1, 2, 3]; let cur = null;
 function Y(k, s) { const { L, cur } = laneState(s); let y = LY(L[k]);
   if (cur && (L[k] === cur[2] || L[k] === cur[2] + 1)) { const u = (1 - Math.cos(Math.PI * (s - cur[0]) / (cur[1] - cur[0]))) / 2, to = L[k] === cur[2] ? cur[2] + 1 : cur[2]; y = LY(L[k]) + (LY(to) - LY(L[k])) * u; }
   if (k === 0 && s > 13.4) y -= Math.pow(s - 13.4, 2.2) * 95;                       // me: up and out through the top
-  if (k === 2) y = 1290 + (y - 1290) * (1 - Math.pow(1 - sm(7.0, 8.0, s), 2));      // him: rises off the time axis at 7 s
+  if (k === 2) y = 1230 + (y - 1230) * (1 - Math.pow(1 - sm(7.0, 8.0, s), 2));      // him: rises off the time axis at 7 s
   return y; }
 const s0 = (k) => (k === 2 ? 7.0 : 0);
 const COL = ["${ME}", "${YOU}", "${HIM}"];
