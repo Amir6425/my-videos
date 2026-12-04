@@ -65,22 +65,22 @@ const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a)));
 const X = (t) => AX + 20 + t * 44;
 // a smooth rising trend shared by everyone (no corners anywhere)
 const M = (t) => AY - 70 - 360 * (t / (t + 6));
-const W1 = 2.05, W2 = 2.4;                                         // turn rates of the two braids
-const A1 = (t) => 52 * sm(0, 1.4, t) * (1 - sm(6.6, 8.0, t));     // me & you
-const B2 = (t) => 44 * sm(9.4, 10.6, t);                           // you & him
+const W1 = 2.3, W2 = 6.2;                                         // turn rates of the two braids
+const A1 = (t) => 78 * sm(0, 0.8, t) * (1 - sm(6.6, 8.0, t));     // me & you
+const B2 = (t) => 46 * sm(9.4, 10.0, t);                           // you & him
 const yMe = (t) => { const tt = Math.min(t, 9.6);
   let y = M(tt) + A1(t) * Math.sin(W1 * t) - 95 * sm(6.9, 8.6, t) - 14 * sm(9.4, 12, t);
-  y -= 520 * Math.pow(sm(13.2, 18.2, t), 1.6);                       // I lift away, slowly at first
+  if (t > 13.4) y -= Math.pow(t - 13.4, 2.2) * 95;                       // I lift away, slowly at first
   return y; };
 const youSolo = (t) => M(t) - A1(t) * Math.sin(W1 * t) + 55 * sm(6.9, 8.6, t);
 const himSolo = (t) => youSolo(t) + 85;
 const pairC = (t) => (youSolo(t) + himSolo(t)) / 2;
-const yYou = (t) => { const k = sm(9.4, 10.6, t); return (1 - k) * youSolo(t) + k * (pairC(t) + B2(t) * Math.sin(W2 * (t - 9.4) + Math.PI / 2)); };
-const yHim = (t) => { const k = sm(9.4, 10.6, t), base = (1 - k) * himSolo(t) + k * (pairC(t) - B2(t) * Math.sin(W2 * (t - 9.4) + Math.PI / 2));
+const yYou = (t) => { const k = sm(9.4, 10.0, t); return (1 - k) * youSolo(t) + k * (pairC(t) + B2(t) * Math.sin(W2 * (t - 9.4) + Math.PI / 2)); };
+const yHim = (t) => { const k = sm(9.4, 10.0, t), base = (1 - k) * himSolo(t) + k * (pairC(t) - B2(t) * Math.sin(W2 * (t - 9.4) + Math.PI / 2));
   const u = sm(7.0, 8.7, t); return AY - 6 + (base - AY + 6) * (1 - Math.pow(1 - u, 2)); };  // rises softly off the axis
 // depth: in a braid one strand passes in front, then behind; the front one is drawn bright on top
 const front = { me: (t) => t > 8.2 || Math.cos(W1 * t) > 0, you: (t) => (t < 8.2 ? Math.cos(W1 * t) <= 0 : t < 9.6 || Math.cos(W2 * (t - 9.4) + Math.PI / 2) > 0), him: (t) => t < 9.6 || Math.cos(W2 * (t - 9.4) + Math.PI / 2) <= 0 };
-function path(fy, t0, t1, keep) { let d = "", pen = false; for (let t = t0; t <= t1 + 1e-6; t += 1 / 90) { const y = fy(t); if (y < -120) break; const on = !keep || keep(t);
+function path(fy, t0, t1, keep) { let d = "", pen = false; for (let t = t0; t <= t1 + 1e-6; t += 1 / 200) { const y = fy(t); if (y < -200) break; const on = !keep || keep(t);
   if (on) { d += (pen ? "L" : "M") + X(t).toFixed(1) + "," + y.toFixed(1); pen = true; } else pen = false; } return d; }
 const $ = (id) => document.getElementById(id); const st = { t: 0 };
 function draw() { const t = Math.max(0.02, st.t), h0 = 7.0;
@@ -93,7 +93,6 @@ function draw() { const t = Math.max(0.02, st.t), h0 = 7.0;
 }
 tl.to(st, { t: ${DUR}, duration: ${DUR}, ease: "none", onUpdate: draw }, 0);
 CARDS.forEach(([, a, b], i) => { tl.fromTo("#ly" + i, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.25 }, a); tl.to("#ly" + i, { opacity: 0, duration: 0.18 }, b - 0.18); });
-tl.to(["#lMe", "#fMe", "#hMe", "#tMe"], { opacity: 0, duration: 1.6, ease: "power1.in" }, 16.9);
 tl.to("#fb", { attr: { fill: "${HIM}" }, duration: 0.4 }, 9.4);
 window.__timelines["main"] = tl;
 </script></body></html>`;
