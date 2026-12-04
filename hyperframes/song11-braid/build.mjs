@@ -39,9 +39,12 @@ const html = `<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta
   <g opacity="0.45">${[...Array(9)].map((_, i) => `<path d="M ${AX},${AY - 90 * (i + 1)} L ${980},${AY - 90 * (i + 1)}" stroke="#2a1a30" stroke-width="1" stroke-dasharray="3 9"/>`).join("")}</g>
   <path d="M ${AX},${AY - 880} L ${AX},${AY} L 990,${AY}" stroke="#e8d2c4" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8"/>
   <text x="980" y="${AY + 46}" font-family="IRANSans" font-weight="900" font-size="26" fill="#8a6a86" text-anchor="end">زمان</text>
-  <path id="lHim" d="" fill="none" stroke="${HIM}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl)"/>
-  <path id="lYou" d="" fill="none" stroke="${YOU}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl)"/>
-  <path id="lMe" d="" fill="none" stroke="${ME}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl)" marker-end="url(#arw)"/>
+  <g opacity="0.5"><path id="lHim" d="" fill="none" stroke="${HIM}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="lYou" d="" fill="none" stroke="${YOU}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="lMe" d="" fill="none" stroke="${ME}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path id="fHim" d="" fill="none" stroke="${HIM}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl)"/>
+  <path id="fYou" d="" fill="none" stroke="${YOU}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl)"/>
+  <path id="fMe" d="" fill="none" stroke="${ME}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#gl)"/>
   <circle id="hMe" r="11" fill="#e8f6ff" stroke="${ME}" stroke-width="4" filter="url(#gl2)"/><circle id="hYou" r="11" fill="#fff4dc" stroke="${YOU}" stroke-width="4" filter="url(#gl2)"/><circle id="hHim" r="11" fill="#ffe0e0" stroke="${HIM}" stroke-width="4" filter="url(#gl2)" opacity="0"/>
   <text id="tMe" font-family="IRANSans" font-weight="900" font-size="40" fill="${ME}">من</text><text id="tYou" font-family="IRANSans" font-weight="900" font-size="40" fill="${YOU}">تو</text><text id="tHim" font-family="IRANSans" font-weight="900" font-size="40" fill="${HIM}" opacity="0">اون</text>
   <g transform="translate(540,1540)"><path d="M -400,-40 L 400,-40" stroke="${YOU}" stroke-width="1.5" opacity="0.35"/><circle cx="0" cy="-40" r="4" fill="${YOU}" opacity="0.7"/>
@@ -59,38 +62,38 @@ window.__timelines = window.__timelines || {};
 const tl = gsap.timeline({ paused: true });
 const CARDS = ${JSON.stringify(CARDS)}, AX = ${AX}, AY = ${AY};
 const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
-const X = (t) => AX + 18 + t * 44;
-// the braid: before 7 s me and you wind round a rising middle line
-const mid = (t) => AY - 40 - Math.min(t, 7) * 42 - Math.max(0, t - 7) * 26 * (1 - sm(9.4, 10.4, t)) ;
-const amp = (t) => 80 * sm(0, 0.8, t) * (1 - sm(6.6, 7.6, t));
-const yMe = (t) => { let y = mid(t) + amp(t) * Math.sin(2.3 * t);
-  y -= 70 * sm(6.9, 8.0, t);                                   // you leave: I stay a little above
-  if (t > 9.4) y = yMe(9.4) - (t - 9.4) * 3;                   // I stop and watch
-  if (t > 13.4) y -= Math.pow(t - 13.4, 2.2) * 60;             // then I go — up and away
+const X = (t) => AX + 20 + t * 44;
+// a smooth rising trend shared by everyone (no corners anywhere)
+const M = (t) => AY - 70 - 360 * (t / (t + 6));
+const W1 = 2.05, W2 = 2.4;                                         // turn rates of the two braids
+const A1 = (t) => 52 * sm(0, 1.4, t) * (1 - sm(6.6, 8.0, t));     // me & you
+const B2 = (t) => 44 * sm(9.4, 10.6, t);                           // you & him
+const yMe = (t) => { const tt = Math.min(t, 9.6);
+  let y = M(tt) + A1(t) * Math.sin(W1 * t) - 95 * sm(6.9, 8.6, t) - 14 * sm(9.4, 12, t);
+  y -= 520 * Math.pow(sm(13.2, 18.2, t), 1.6);                       // I lift away, slowly at first
   return y; };
-const youBase = (t) => mid(t) - amp(t) * Math.sin(2.3 * t) + 120 * sm(6.9, 8.0, t);
-const himBase = (t) => youBase(t) + 120 * (1 - sm(7.0, 8.2, t)) * 0 + 95;
-const yHim0 = (t) => AY - (AY - himBase(8.2)) * sm(7.0, 8.2, t);  // he rises from the axis to run beside you
-const twist = (t) => 46 * sm(9.4, 10.0, t) * Math.sin(9 * (t - 9.4));
-const yYou = (t) => youBase(t) + (t > 9.4 ? (youBase(9.4) - youBase(t)) * 0 + twist(t) : 0);
-const yHim = (t) => (t < 8.2 ? yHim0(t) : himBase(t)) - (t > 9.4 ? twist(t) + 48 * sm(9.4, 10.0, t) : 0);
-const xHim = (t) => X(5.6) + (t - 7.0) * (X(8.2) - X(5.6)) / 1.2;
-const XH = (t) => (t < 8.2 ? xHim(t) : X(t));
-function path(fx, fy, t0, t1) { let d = ""; for (let t = t0; t <= t1 + 1e-6; t += 1 / 60) { const y = fy(t); if (y < -80) break; d += (d ? "L" : "M") + fx(t).toFixed(1) + "," + y.toFixed(1); } return d; }
+const youSolo = (t) => M(t) - A1(t) * Math.sin(W1 * t) + 55 * sm(6.9, 8.6, t);
+const himSolo = (t) => youSolo(t) + 85;
+const pairC = (t) => (youSolo(t) + himSolo(t)) / 2;
+const yYou = (t) => { const k = sm(9.4, 10.6, t); return (1 - k) * youSolo(t) + k * (pairC(t) + B2(t) * Math.sin(W2 * (t - 9.4) + Math.PI / 2)); };
+const yHim = (t) => { const k = sm(9.4, 10.6, t), base = (1 - k) * himSolo(t) + k * (pairC(t) - B2(t) * Math.sin(W2 * (t - 9.4) + Math.PI / 2));
+  const u = sm(7.0, 8.7, t); return AY - 6 + (base - AY + 6) * (1 - Math.pow(1 - u, 2)); };  // rises softly off the axis
+// depth: in a braid one strand passes in front, then behind; the front one is drawn bright on top
+const front = { me: (t) => t > 8.2 || Math.cos(W1 * t) > 0, you: (t) => (t < 8.2 ? Math.cos(W1 * t) <= 0 : t < 9.6 || Math.cos(W2 * (t - 9.4) + Math.PI / 2) > 0), him: (t) => t < 9.6 || Math.cos(W2 * (t - 9.4) + Math.PI / 2) <= 0 };
+function path(fy, t0, t1, keep) { let d = "", pen = false; for (let t = t0; t <= t1 + 1e-6; t += 1 / 90) { const y = fy(t); if (y < -120) break; const on = !keep || keep(t);
+  if (on) { d += (pen ? "L" : "M") + X(t).toFixed(1) + "," + y.toFixed(1); pen = true; } else pen = false; } return d; }
 const $ = (id) => document.getElementById(id); const st = { t: 0 };
-function draw() { const t = Math.max(0.02, st.t);
-  $("lMe").setAttribute("d", path(X, yMe, 0, t)); $("lYou").setAttribute("d", path(X, yYou, 0, t));
-  if (t > 7.0) $("lHim").setAttribute("d", path(XH, yHim, 7.0, t)); else $("lHim").setAttribute("d", "");
-  const put = (h, l, x, y, dx) => { $(h).setAttribute("cx", x); $(h).setAttribute("cy", y); $(l).setAttribute("x", x + dx); $(l).setAttribute("y", y + 14); };
-  put("hMe", "tMe", X(t), yMe(t), 22); put("hYou", "tYou", X(t), yYou(t), 22); put("hHim", "tHim", XH(t), yHim(t), 22);
-  const on = t > 7.0 ? 1 : 0; $("hHim").setAttribute("opacity", on); $("tHim").setAttribute("opacity", on);
-  
-  // when you two twist, your labels sit on opposite sides so they never overlap
-  if (t > 9.4) { $("tYou").setAttribute("y", Math.min(yYou(t), yHim(t)) - 18); $("tHim").setAttribute("y", Math.max(yYou(t), yHim(t)) + 46); }
+function draw() { const t = Math.max(0.02, st.t), h0 = 7.0;
+  $("lMe").setAttribute("d", path(yMe, 0, t)); $("lYou").setAttribute("d", path(yYou, 0, t)); $("lHim").setAttribute("d", t > h0 ? path(yHim, h0, t) : "");
+  $("fMe").setAttribute("d", path(yMe, 0, t, front.me)); $("fYou").setAttribute("d", path(yYou, 0, t, front.you)); $("fHim").setAttribute("d", t > h0 ? path(yHim, h0, t, front.him) : "");
+  const put = (h, l, y, dy) => { $(h).setAttribute("cx", X(t)); $(h).setAttribute("cy", y); $(l).setAttribute("x", X(t) + 24); $(l).setAttribute("y", y + 14 + dy); };
+  const yu = yYou(t), hi = yHim(t), sep = t > 9.4 ? (yu < hi ? [-26, 26] : [26, -26]) : [0, 0];
+  put("hMe", "tMe", yMe(t), 0); put("hYou", "tYou", yu, sep[0]); put("hHim", "tHim", hi, sep[1]);
+  const on = t > h0 + 0.05 ? 1 : 0; $("hHim").setAttribute("opacity", on); $("tHim").setAttribute("opacity", on);
 }
 tl.to(st, { t: ${DUR}, duration: ${DUR}, ease: "none", onUpdate: draw }, 0);
 CARDS.forEach(([, a, b], i) => { tl.fromTo("#ly" + i, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.25 }, a); tl.to("#ly" + i, { opacity: 0, duration: 0.18 }, b - 0.18); });
-tl.to(["#lMe", "#hMe", "#tMe"], { opacity: 0, duration: 1.8, ease: "power1.in" }, 16.6);
+tl.to(["#lMe", "#fMe", "#hMe", "#tMe"], { opacity: 0, duration: 1.6, ease: "power1.in" }, 16.9);
 tl.to("#fb", { attr: { fill: "${HIM}" }, duration: 0.4 }, 9.4);
 window.__timelines["main"] = tl;
 </script></body></html>`;
