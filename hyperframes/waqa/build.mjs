@@ -2,7 +2,7 @@
 // then one reaches escape velocity and leaves, dragging the other a little way after it; the one left behind falls in.
 import fs from "node:fs";
 const W = 1080, H = 1920, DUR = 22.44, FPS = 60, CX = 540, CY = 840;
-const CY_ = "#4fe3d6", PK = "#ff5fa8", RD = "#ff4a5a";
+const CY_ = "#ffc96b", PK = "#ff7a9c", RD = "#ff5a3c"; // me: warm gold · you: rose · the end: ember
 const LINES = [
   ["پای این همه خاطره", "با دل خون", 0.3, 4.5, CY_, "خاطره"],
   ["اگه میشه بمون", "", 4.6, 6.9, CY_, "بمون"],
@@ -30,26 +30,30 @@ for (let f = 0; f <= N; f++) {
   }
   P.push(p.map((v) => +v.toFixed(1))); Q.push(q.map((v) => +v.toFixed(1)));
 }
-const stars = [...Array(70)].map((_, i) => `<circle cx="${(i * 389) % W}" cy="${(i * 211) % H}" r="${(i % 3) * 0.6 + 0.6}" fill="#9fb4d8" opacity="${0.12 + (i % 4) * 0.06}"/>`).join("");
+const stars = [...Array(70)].map((_, i) => `<circle cx="${(i * 389) % W}" cy="${(i * 211) % H}" r="${(i % 3) * 0.6 + 0.6}" fill="#e8d2c4" opacity="${0.12 + (i % 4) * 0.06}"/>`).join("");
 const html = `<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta name="viewport" content="width=${W}, height=${H}" /><title>Bemoon</title>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <style>@font-face { font-family: "IRANSans"; src: url('assets/fonts/IRANSans-Black.ttf') format('truetype'); font-weight: 900; }
-* { margin: 0; padding: 0; } html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #060a14; } #root { position: relative; width: ${W}px; height: ${H}px; overflow: hidden; }
+* { margin: 0; padding: 0; } html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #0a0610; } #root { position: relative; width: ${W}px; height: ${H}px; overflow: hidden; }
 .L { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; }
-.ly { position: absolute; left: 60px; right: 60px; top: 230px; text-align: center; direction: rtl; font-family: "IRANSans"; font-weight: 900; font-size: 50px; line-height: 1.5; opacity: 0; }
+.ly { position: absolute; left: 80px; right: 90px; top: 200px; text-align: right; padding-right: 26px; border-right: 4px solid currentColor; direction: rtl; font-family: "IRANSans"; font-weight: 900; font-size: 50px; line-height: 1.5; opacity: 0; }
 .fx { font-family: "Times New Roman", serif; font-style: italic; }</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="${W}" data-height="${H}">
 <div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="1">
 <svg class="L" viewBox="0 0 ${W} ${H}"><defs>
   <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="gl2" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160b22"/><stop offset="0.55" stop-color="#0d0815"/><stop offset="1" stop-color="#060408"/></linearGradient>
+  <radialGradient id="neb"><stop offset="0" stop-color="#5a2a5e" stop-opacity="0.35"/><stop offset="0.6" stop-color="#2a1236" stop-opacity="0.15"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <radialGradient id="neb2"><stop offset="0" stop-color="#7a3a2a" stop-opacity="0.18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0"/></filter>
   <radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient></defs>
-  <rect width="${W}" height="${H}" fill="#060a14"/>${stars}
-  <g opacity="0.22">${[...Array(13)].map((_, i) => `<path d="M ${CX - 480 + i * 80},${CY - 480} L ${CX - 480 + i * 80},${CY + 480} M ${CX - 480},${CY - 480 + i * 80} L ${CX + 480},${CY - 480 + i * 80}" stroke="#1e3050" stroke-width="1"/>`).join("")}</g>
-  <path d="M ${CX - 460},${CY} L ${CX + 460},${CY} M ${CX},${CY - 460} L ${CX},${CY + 460}" stroke="#2a4266" stroke-width="2"/>
-  <text x="${CX + 440}" y="${CY - 14}" font-family="IRANSans" font-weight="900" font-size="26" fill="#4a6690" text-anchor="end">x</text><text x="${CX + 14}" y="${CY - 440}" font-family="IRANSans" font-weight="900" font-size="26" fill="#4a6690">y</text>
-  <g id="cm"><circle cx="${CX}" cy="${CY}" r="7" fill="none" stroke="#7a90b8" stroke-width="2"/><path d="M ${CX - 12},${CY} L ${CX + 12},${CY} M ${CX},${CY - 12} L ${CX},${CY + 12}" stroke="#7a90b8" stroke-width="2"/>
-    <text x="${CX + 18}" y="${CY + 40}" font-family="IRANSans" font-weight="900" font-size="24" fill="#5a7298">مرکز جرم</text></g>
+  <rect width="${W}" height="${H}" fill="url(#bgG)"/><circle cx="${CX}" cy="${CY}" r="620" fill="url(#neb)"/><circle cx="880" cy="380" r="300" fill="url(#neb2)"/>${stars}
+  <g opacity="0.5">${[90, 180, 270, 360, 450].map((r) => `<circle cx="${CX}" cy="${CY}" r="${r}" fill="none" stroke="#3a2440" stroke-width="1.5" stroke-dasharray="${r % 180 ? "3 9" : "none"}"/>`).join("")}${[...Array(12)].map((_, i) => { const a = i * Math.PI / 6; return `<path d="M ${CX + Math.cos(a) * 60},${CY + Math.sin(a) * 60} L ${CX + Math.cos(a) * 470},${CY + Math.sin(a) * 470}" stroke="#2a1a30" stroke-width="1"/>`; }).join("")}</g>
+  <path d="M ${CX - 470},${CY} L ${CX + 470},${CY} M ${CX},${CY - 470} L ${CX},${CY + 470}" stroke="#4a2e50" stroke-width="1.5"/>
+  <text x="${CX + 440}" y="${CY - 14}" font-family="IRANSans" font-weight="900" font-size="26" fill="#7a5a80" text-anchor="end">x</text><text x="${CX + 14}" y="${CY - 440}" font-family="IRANSans" font-weight="900" font-size="26" fill="#7a5a80">y</text>
+  <g id="cm"><circle cx="${CX}" cy="${CY}" r="7" fill="none" stroke="#b08a9a" stroke-width="2"/><path d="M ${CX - 12},${CY} L ${CX + 12},${CY} M ${CX},${CY - 12} L ${CX},${CY + 12}" stroke="#b08a9a" stroke-width="2"/>
+    <text x="${CX + 18}" y="${CY + 40}" font-family="IRANSans" font-weight="900" font-size="24" fill="#8a6a86">مرکز جرم</text></g>
   <clipPath id="ch"><rect x="0" y="0" width="${W}" height="1360"/></clipPath><g clip-path="url(#ch)"><g transform="translate(${CX},${CY})">
     <path id="trQ" d="" fill="none" stroke="${CY_}" stroke-width="3" filter="url(#gl)" opacity="0.9"/>
     <path id="trP" d="" fill="none" stroke="${PK}" stroke-width="3" filter="url(#gl)" opacity="0.9"/>
@@ -59,16 +63,16 @@ const html = `<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta
     <circle id="dQ" r="13" fill="#d0fff8" stroke="${CY_}" stroke-width="5" filter="url(#gl2)"/>
     <text id="lab" x="0" y="0" font-family="IRANSans" font-weight="900" font-size="38" fill="${CY_}" text-anchor="middle" direction="rtl" opacity="0"></text>
     <text id="nmQ" font-family="IRANSans" font-weight="900" font-size="28" fill="${CY_}" text-anchor="middle">من</text><text id="nmP" font-family="IRANSans" font-weight="900" font-size="28" fill="${PK}" text-anchor="middle">تو</text>
-    <circle id="flash" r="10" fill="#fff" opacity="0" filter="url(#gl2)"/>
+    <circle id="flash" r="10" fill="#ffd9a8" opacity="0" filter="url(#gl2)"/>
   </g></g>
-  <g transform="translate(${CX},1450)"><rect x="-420" y="-70" width="840" height="230" rx="18" fill="#0b1222" stroke="#1e3050" stroke-width="2"/>
-    <text x="0" y="-24" font-family="IRANSans" font-weight="900" font-size="30" fill="#c8b07a" text-anchor="middle">مسئله‌ی دوجسمی · گرانش</text>
-    <text id="f1" x="0" y="44" class="fx" font-size="54" fill="#e8dcc0" text-anchor="middle">F = G m₁m₂ / r²</text>
-    <text id="f2" x="0" y="118" class="fx" font-size="46" fill="#8a7e64" text-anchor="middle">v<tspan font-size="30" dy="10">esc</tspan><tspan dy="-10"> = √(2GM / r)</tspan></text></g>
-  <text x="${CX}" y="1790" font-family="IRANSans" font-weight="900" font-size="30" fill="#d0d8e8" opacity="0.6" text-anchor="middle" letter-spacing="2">NotHappy</text>
-  <rect width="${W}" height="${H}" fill="url(#vig)"/>
+  <g transform="translate(${CX},1440)"><path d="M -400,-50 L 400,-50" stroke="#ffc96b" stroke-width="1.5" opacity="0.35"/><circle cx="0" cy="-50" r="4" fill="#ffc96b" opacity="0.7"/>
+    <text x="400" y="-10" font-family="IRANSans" font-weight="900" font-size="26" fill="#c99a6a" text-anchor="end">مسئله‌ی دوجسمی · گرانش</text>
+    <text id="f1" x="-400" y="62" class="fx" font-size="50" fill="#f0e2cc" text-anchor="start">F = G m₁m₂ / r²</text>
+    <text id="f2" x="-400" y="128" class="fx" font-size="42" fill="#8a7464" text-anchor="start">v<tspan font-size="30" dy="10">esc</tspan><tspan dy="-10"> = √(2GM / r)</tspan></text></g>
+  <text x="${CX}" y="1790" font-family="IRANSans" font-weight="900" font-size="30" fill="#e8d2c4" opacity="0.5" text-anchor="middle" letter-spacing="3">NotHappy</text>
+  <rect width="${W}" height="${H}" fill="url(#vig)"/><rect width="${W}" height="${H}" filter="url(#grain)"/>
 </svg></div>
-<div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="2">${LINES.map(([a, b, , , c], i) => `<div class="ly" id="ly${i}" style="color:${c};text-shadow:0 0 22px ${c}88">${a}${b ? `<br><span style="font-size:44px">${b}</span>` : ""}</div>`).join("")}</div>
+<div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="2">${LINES.map(([a, b, , , c], i) => `<div class="ly" id="ly${i}" style="color:${c};text-shadow:0 0 22px ${c}66"><span style="display:block;font-size:22px;letter-spacing:4px;opacity:0.6;margin-bottom:6px">${"۰" + "۱۲۳۴۵۶"[i]} / ۰۶</span>${a}${b ? `<br><span style="font-size:44px;color:#f4e6dc">${b}</span>` : ""}</div>`).join("")}</div>
 <audio id="song" class="clip" src="assets/audio/song.mp3" data-start="0" data-duration="${DUR}" data-track-index="3" data-volume="1"></audio>
 </div>
 <script>
@@ -88,7 +92,7 @@ function draw() {
   bond.setAttribute("x1", q[0]); bond.setAttribute("y1", q[1]); bond.setAttribute("x2", Math.abs(p[0]) > 2000 ? q[0] : p[0]); bond.setAttribute("y2", Math.abs(p[1]) > 2000 ? q[1] : p[1]);
   bond.setAttribute("opacity", t < 7 ? 0.35 : Math.max(0, 0.35 - (t - 7) * 0.12));
   const red = t > 13.8 ? Math.min(1, (t - 13.8) / 3) : 0;
-  trQ.setAttribute("stroke", red ? "rgb(" + Math.round(79 + (255 - 79) * red) + "," + Math.round(227 - (227 - 74) * red) + "," + Math.round(214 - (214 - 90) * red) + ")" : "${CY_}");
+  trQ.setAttribute("stroke", red ? "rgb(" + 255 + "," + Math.round(201 - (201 - 90) * red) + "," + Math.round(107 - (107 - 60) * red) + ")" : "${CY_}");
   dQ.setAttribute("stroke", trQ.getAttribute("stroke"));
   trP.setAttribute("opacity", t < 13.8 ? 0.9 : Math.max(0.12, 0.9 - (t - 13.8) * 0.25));
   trQ.setAttribute("opacity", t < 19.6 ? 0.9 : Math.max(0.08, 0.9 - (t - 19.6) * 0.45));
@@ -108,7 +112,7 @@ tl.to("#f1", { attr: { fill: "#6e6650" }, duration: 0.4 }, 7.2); tl.to("#f2", { 
   document.querySelectorAll(".pt").forEach((c, i) => { const a = i * 2.4, r = 60 + (i * 37) % 140;
     tl.fromTo(c, { attr: { cx: mx, cy: my }, opacity: 0.95 }, { attr: { cx: mx + Math.cos(a) * r, cy: my + Math.sin(a) * r }, opacity: 0, duration: 1.4, ease: "power2.out" }, 9.4 + (i % 5) * 0.03); }); })();
 // collapse into the centre: a flash, then everything dims
-tl.fromTo("#flash", { attr: { r: 10 }, opacity: 0 }, { attr: { r: 160 }, opacity: 0.9, duration: 0.25, ease: "power2.out" }, 19.4); tl.to("#flash", { opacity: 0, attr: { r: 260 }, duration: 1.2 }, 19.65);
+tl.fromTo("#flash", { attr: { r: 10 }, opacity: 0 }, { attr: { r: 110 }, opacity: 0.55, duration: 0.25, ease: "power2.out" }, 19.4); tl.to("#flash", { opacity: 0, attr: { r: 260 }, duration: 1.2 }, 19.65);
 tl.to("#cm", { opacity: 0.15, duration: 1.5 }, 19.6);
 window.__timelines["main"] = tl;
 </script></body></html>`;
