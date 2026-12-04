@@ -24,7 +24,9 @@ const html = `<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta
 <style>@font-face { font-family: "IRANSans"; src: url('assets/fonts/IRANSans-Black.ttf') format('truetype'); font-weight: 900; }
 * { margin: 0; padding: 0; } html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #0a0610; } #root { position: relative; width: ${W}px; height: ${H}px; overflow: hidden; }
 .L { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; }
-.ly { position: absolute; left: 80px; right: 90px; top: 150px; text-align: right; padding-right: 26px; border-right: 4px solid currentColor; direction: rtl; font-family: "IRANSans"; font-weight: 900; font-size: 46px; line-height: 1.45; opacity: 0; }
+.hd { position: absolute; left: 60px; right: 60px; top: 96px; text-align: center; direction: rtl; font-family: "IRANSans"; font-weight: 900; font-size: 50px; color: #f4e6dc; line-height: 1.5; }
+.hd b { color: #ffc96b; font-weight: 900; }
+.ly { position: absolute; left: 80px; right: 90px; top: 290px; text-align: right; padding-right: 26px; border-right: 4px solid currentColor; direction: rtl; font-family: "IRANSans"; font-weight: 900; font-size: 46px; line-height: 1.45; opacity: 0; }
 .fx { font-family: "Times New Roman", serif; font-style: italic; }</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${DUR}" data-width="${W}" data-height="${H}">
 <div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="1">
@@ -52,7 +54,7 @@ const html = `<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta
   <text x="540" y="1790" font-family="IRANSans" font-weight="900" font-size="30" fill="#e8d2c4" opacity="0.5" text-anchor="middle" letter-spacing="3">NotHappy</text>
   <rect width="${W}" height="${H}" fill="url(#vig)"/><rect width="${W}" height="${H}" filter="url(#grain)"/>
 </svg></div>
-<div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="2">${CARDS.map(([ls], i) => { const c = i < 2 ? ME : i < 4 ? YOU : HIM;
+<div class="clip L" data-start="0" data-duration="${DUR}" data-track-index="2"><div class="hd" id="hd">وقتی میگه: <b>«بهم ثابت کن چیکار کردم!»</b></div>${CARDS.map(([ls], i) => { const c = i < 2 ? ME : i < 4 ? YOU : HIM;
   return `<div class="ly" id="ly${i}" style="color:${c};text-shadow:0 0 22px ${c}55"><span style="display:block;font-size:22px;letter-spacing:4px;opacity:0.6;margin-bottom:4px">${FA("0" + (i + 1))} / ۰۸</span>${ls.map((l, k) => k ? `<span style="color:#f4e6dc">${l}</span>` : l).join("<br>")}</div>`; }).join("")}</div>
 <audio id="song" class="clip" src="assets/audio/song.mp3" data-start="0" data-duration="${DUR}" data-track-index="3" data-volume="1"></audio>
 </div>
@@ -98,6 +100,7 @@ function draw() { const t = Math.max(0.02, st.t), off = Math.max(0, WX(t) - HEAD
   $("word").textContent = "β = " + (done.length > 9 ? "… " : "") + done.slice(-9).join(" ");
 }
 tl.to(st, { t: ${DUR}, duration: ${DUR}, ease: "none", onUpdate: draw }, 0);
+tl.fromTo("#hd", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.5 }, 0);
 CARDS.forEach(([, a, b], i) => { tl.fromTo("#ly" + i, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.25 }, a); tl.to("#ly" + i, { opacity: 0, duration: 0.18 }, b - 0.18); });
 tl.to("#fb", { attr: { fill: "${HIM}" }, duration: 0.4 }, 9.4);
 window.__timelines["main"] = tl;
