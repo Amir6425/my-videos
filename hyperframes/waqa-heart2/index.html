@@ -1,0 +1,76 @@
+<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" /><title>Heart Curve</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>@font-face { font-family: "IRANSans"; src: url('assets/fonts/IRANSans-Black.ttf') format('truetype'); font-weight: 900; }
+* { margin: 0; padding: 0; } html, body { width: 1080px; height: 1920px; overflow: hidden; background: #060a14; } #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+.L { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.ly { position: absolute; left: 60px; right: 60px; top: 230px; text-align: center; direction: rtl; font-family: "IRANSans"; font-weight: 900; font-size: 66px; line-height: 1.45; opacity: 0; }
+.fx { font-family: "Times New Roman", serif; font-style: italic; }</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22.44" data-width="1080" data-height="1920">
+<div class="clip L" data-start="0" data-duration="22.44" data-track-index="1">
+<svg class="L" viewBox="0 0 1080 1920"><defs>
+  <filter id="gl" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="gl2" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient></defs>
+  <rect width="1080" height="1920" fill="#060a14"/><circle cx="0" cy="0" r="0.6" fill="#9fb4d8" opacity="0.12"/><circle cx="389" cy="211" r="1.2" fill="#9fb4d8" opacity="0.18"/><circle cx="778" cy="422" r="1.7999999999999998" fill="#9fb4d8" opacity="0.24"/><circle cx="87" cy="633" r="0.6" fill="#9fb4d8" opacity="0.3"/><circle cx="476" cy="844" r="1.2" fill="#9fb4d8" opacity="0.12"/><circle cx="865" cy="1055" r="1.7999999999999998" fill="#9fb4d8" opacity="0.18"/><circle cx="174" cy="1266" r="0.6" fill="#9fb4d8" opacity="0.24"/><circle cx="563" cy="1477" r="1.2" fill="#9fb4d8" opacity="0.3"/><circle cx="952" cy="1688" r="1.7999999999999998" fill="#9fb4d8" opacity="0.12"/><circle cx="261" cy="1899" r="0.6" fill="#9fb4d8" opacity="0.18"/><circle cx="650" cy="190" r="1.2" fill="#9fb4d8" opacity="0.24"/><circle cx="1039" cy="401" r="1.7999999999999998" fill="#9fb4d8" opacity="0.3"/><circle cx="348" cy="612" r="0.6" fill="#9fb4d8" opacity="0.12"/><circle cx="737" cy="823" r="1.2" fill="#9fb4d8" opacity="0.18"/><circle cx="46" cy="1034" r="1.7999999999999998" fill="#9fb4d8" opacity="0.24"/><circle cx="435" cy="1245" r="0.6" fill="#9fb4d8" opacity="0.3"/><circle cx="824" cy="1456" r="1.2" fill="#9fb4d8" opacity="0.12"/><circle cx="133" cy="1667" r="1.7999999999999998" fill="#9fb4d8" opacity="0.18"/><circle cx="522" cy="1878" r="0.6" fill="#9fb4d8" opacity="0.24"/><circle cx="911" cy="169" r="1.2" fill="#9fb4d8" opacity="0.3"/><circle cx="220" cy="380" r="1.7999999999999998" fill="#9fb4d8" opacity="0.12"/><circle cx="609" cy="591" r="0.6" fill="#9fb4d8" opacity="0.18"/><circle cx="998" cy="802" r="1.2" fill="#9fb4d8" opacity="0.24"/><circle cx="307" cy="1013" r="1.7999999999999998" fill="#9fb4d8" opacity="0.3"/><circle cx="696" cy="1224" r="0.6" fill="#9fb4d8" opacity="0.12"/><circle cx="5" cy="1435" r="1.2" fill="#9fb4d8" opacity="0.18"/><circle cx="394" cy="1646" r="1.7999999999999998" fill="#9fb4d8" opacity="0.24"/><circle cx="783" cy="1857" r="0.6" fill="#9fb4d8" opacity="0.3"/><circle cx="92" cy="148" r="1.2" fill="#9fb4d8" opacity="0.12"/><circle cx="481" cy="359" r="1.7999999999999998" fill="#9fb4d8" opacity="0.18"/><circle cx="870" cy="570" r="0.6" fill="#9fb4d8" opacity="0.24"/><circle cx="179" cy="781" r="1.2" fill="#9fb4d8" opacity="0.3"/><circle cx="568" cy="992" r="1.7999999999999998" fill="#9fb4d8" opacity="0.12"/><circle cx="957" cy="1203" r="0.6" fill="#9fb4d8" opacity="0.18"/><circle cx="266" cy="1414" r="1.2" fill="#9fb4d8" opacity="0.24"/><circle cx="655" cy="1625" r="1.7999999999999998" fill="#9fb4d8" opacity="0.3"/><circle cx="1044" cy="1836" r="0.6" fill="#9fb4d8" opacity="0.12"/><circle cx="353" cy="127" r="1.2" fill="#9fb4d8" opacity="0.18"/><circle cx="742" cy="338" r="1.7999999999999998" fill="#9fb4d8" opacity="0.24"/><circle cx="51" cy="549" r="0.6" fill="#9fb4d8" opacity="0.3"/><circle cx="440" cy="760" r="1.2" fill="#9fb4d8" opacity="0.12"/><circle cx="829" cy="971" r="1.7999999999999998" fill="#9fb4d8" opacity="0.18"/><circle cx="138" cy="1182" r="0.6" fill="#9fb4d8" opacity="0.24"/><circle cx="527" cy="1393" r="1.2" fill="#9fb4d8" opacity="0.3"/><circle cx="916" cy="1604" r="1.7999999999999998" fill="#9fb4d8" opacity="0.12"/><circle cx="225" cy="1815" r="0.6" fill="#9fb4d8" opacity="0.18"/><circle cx="614" cy="106" r="1.2" fill="#9fb4d8" opacity="0.24"/><circle cx="1003" cy="317" r="1.7999999999999998" fill="#9fb4d8" opacity="0.3"/><circle cx="312" cy="528" r="0.6" fill="#9fb4d8" opacity="0.12"/><circle cx="701" cy="739" r="1.2" fill="#9fb4d8" opacity="0.18"/><circle cx="10" cy="950" r="1.7999999999999998" fill="#9fb4d8" opacity="0.24"/><circle cx="399" cy="1161" r="0.6" fill="#9fb4d8" opacity="0.3"/><circle cx="788" cy="1372" r="1.2" fill="#9fb4d8" opacity="0.12"/><circle cx="97" cy="1583" r="1.7999999999999998" fill="#9fb4d8" opacity="0.18"/><circle cx="486" cy="1794" r="0.6" fill="#9fb4d8" opacity="0.24"/><circle cx="875" cy="85" r="1.2" fill="#9fb4d8" opacity="0.3"/><circle cx="184" cy="296" r="1.7999999999999998" fill="#9fb4d8" opacity="0.12"/><circle cx="573" cy="507" r="0.6" fill="#9fb4d8" opacity="0.18"/><circle cx="962" cy="718" r="1.2" fill="#9fb4d8" opacity="0.24"/><circle cx="271" cy="929" r="1.7999999999999998" fill="#9fb4d8" opacity="0.3"/><circle cx="660" cy="1140" r="0.6" fill="#9fb4d8" opacity="0.12"/><circle cx="1049" cy="1351" r="1.2" fill="#9fb4d8" opacity="0.18"/><circle cx="358" cy="1562" r="1.7999999999999998" fill="#9fb4d8" opacity="0.24"/><circle cx="747" cy="1773" r="0.6" fill="#9fb4d8" opacity="0.3"/><circle cx="56" cy="64" r="1.2" fill="#9fb4d8" opacity="0.12"/><circle cx="445" cy="275" r="1.7999999999999998" fill="#9fb4d8" opacity="0.18"/><circle cx="834" cy="486" r="0.6" fill="#9fb4d8" opacity="0.24"/><circle cx="143" cy="697" r="1.2" fill="#9fb4d8" opacity="0.3"/><circle cx="532" cy="908" r="1.7999999999999998" fill="#9fb4d8" opacity="0.12"/><circle cx="921" cy="1119" r="0.6" fill="#9fb4d8" opacity="0.18"/>
+  <g opacity="0.22"><path d="M 60,320 L 60,1280 M 60,320 L 1020,320" stroke="#1e3050" stroke-width="1"/><path d="M 140,320 L 140,1280 M 60,400 L 1020,400" stroke="#1e3050" stroke-width="1"/><path d="M 220,320 L 220,1280 M 60,480 L 1020,480" stroke="#1e3050" stroke-width="1"/><path d="M 300,320 L 300,1280 M 60,560 L 1020,560" stroke="#1e3050" stroke-width="1"/><path d="M 380,320 L 380,1280 M 60,640 L 1020,640" stroke="#1e3050" stroke-width="1"/><path d="M 460,320 L 460,1280 M 60,720 L 1020,720" stroke="#1e3050" stroke-width="1"/><path d="M 540,320 L 540,1280 M 60,800 L 1020,800" stroke="#1e3050" stroke-width="1"/><path d="M 620,320 L 620,1280 M 60,880 L 1020,880" stroke="#1e3050" stroke-width="1"/><path d="M 700,320 L 700,1280 M 60,960 L 1020,960" stroke="#1e3050" stroke-width="1"/><path d="M 780,320 L 780,1280 M 60,1040 L 1020,1040" stroke="#1e3050" stroke-width="1"/><path d="M 860,320 L 860,1280 M 60,1120 L 1020,1120" stroke="#1e3050" stroke-width="1"/><path d="M 940,320 L 940,1280 M 60,1200 L 1020,1200" stroke="#1e3050" stroke-width="1"/><path d="M 1020,320 L 1020,1280 M 60,1280 L 1020,1280" stroke="#1e3050" stroke-width="1"/></g>
+  <path d="M 60,840 L 1020,840 M 540,320 L 540,1280" stroke="#2a4266" stroke-width="2"/>
+  <text x="1000" y="826" class="fx" font-size="30" fill="#4a6690" text-anchor="end">x</text><text x="554" y="340" class="fx" font-size="30" fill="#4a6690">y</text>
+  <path id="ghost" d="" fill="#ff5fa8" fill-opacity="0.08" stroke="#ff5fa8" stroke-width="5" opacity="0" filter="url(#gl)"/>
+  <path id="hL" d="" fill="none" stroke="#4fe3d6" stroke-width="6" filter="url(#gl)"/><path id="hR" d="" fill="none" stroke="#4fe3d6" stroke-width="6" filter="url(#gl)"/>
+  <circle id="dot" r="11" fill="#fff" stroke="#4fe3d6" stroke-width="4" filter="url(#gl2)"/>
+  <text id="kv" x="840" y="410" class="fx" font-size="40" fill="#4fe3d6" text-anchor="middle">t = 0.00</text>
+  <text id="lab" x="540" y="1220" font-family="IRANSans" font-weight="900" font-size="36" fill="#ff5fa8" text-anchor="middle" opacity="0">ولش کرد</text>
+  <g transform="translate(540,1470)"><rect x="-470" y="-70" width="940" height="210" rx="18" fill="#0b1222" stroke="#1e3050" stroke-width="2"/>
+    <text x="0" y="-24" font-family="IRANSans" font-weight="900" font-size="30" fill="#c8b07a" text-anchor="middle">منحنی قلب پارامتری</text>
+    <text x="0" y="40" class="fx" font-size="42" fill="#e8dcc0" text-anchor="middle">x(t) = 16 sin³(<tspan id="kk">t</tspan>)</text>
+    <text x="0" y="100" class="fx" font-size="38" fill="#e8dcc0" text-anchor="middle">y(t) = 13cos t − 5cos 2t − 2cos 3t − cos 4t</text></g>
+  <g transform="translate(540,1790)" opacity="0.6"><path d="M -22,24 L 0,-26 L 22,24 M -12,4 L 12,4" stroke="#d0d8e8" stroke-width="3" fill="none"/><circle cx="0" cy="-38" r="3" fill="#d0d8e8"/></g>
+  <rect width="1080" height="1920" fill="url(#vig)"/>
+</svg></div>
+<div class="clip L" data-start="0" data-duration="22.44" data-track-index="2"><div class="ly" id="ly0" style="color:#4fe3d6;text-shadow:0 0 22px #4fe3d688">پای این همه خاطره<br><span style="font-size:58px">با دل خون</span></div><div class="ly" id="ly1" style="color:#ff5fa8;text-shadow:0 0 22px #ff5fa888">اگه میشه بمون</div><div class="ly" id="ly2" style="color:#ff5fa8;text-shadow:0 0 22px #ff5fa888">بری جونمو می‌بری<br><span style="font-size:58px">پشت سرت</span></div><div class="ly" id="ly3" style="color:#ff5fa8;text-shadow:0 0 22px #ff5fa888">نرو<br><span style="font-size:58px">جونِ دوتامون</span></div><div class="ly" id="ly4" style="color:#ff4a5a;text-shadow:0 0 22px #ff4a5a88">از خیال دل کندن</div><div class="ly" id="ly5" style="color:#ff4a5a;text-shadow:0 0 22px #ff4a5a88">از تصورشم<br><span style="font-size:58px">می‌میرم من</span></div></div>
+<audio id="song" class="clip" src="assets/audio/song.mp3" data-start="0" data-duration="22.44" data-track-index="3" data-volume="1"></audio>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const $ = (id) => document.getElementById(id), CX = 540, CY = 840, SC = 17, R3 = Math.sqrt(3);
+const S = { draw: 0, beat: 0, m: 0, sep: 0, flat: 0, gone: 0 }, LINES = [["پای این همه خاطره","با دل خون",0.3,4.5,"#4fe3d6"],["اگه میشه بمون","",4.6,6.9,"#ff5fa8"],["بری جونمو می‌بری","پشت سرت",7,11.1,"#ff5fa8"],["نرو","جونِ دوتامون",11.2,13.7,"#ff5fa8"],["از خیال دل کندن","",13.8,16.9,"#ff4a5a"],["از تصورشم","می‌میرم من",17,22.4,"#ff4a5a"]];
+const lerp = (a, b, u) => a + (b - a) * u, col = (u, c1, c2) => "rgb(" + [0, 1, 2].map((j) => Math.round(lerp(c1[j], c2[j], u))).join(",") + ")";
+const CYAN = [79, 227, 214], PINK = [255, 95, 168], RED = [255, 74, 90];
+const HX = (t) => 16 * Math.pow(Math.sin(t), 3), HY = (t) => 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+// a point of one half (side +1: t from 0 at the top notch to π at the bottom tip; side −1 mirrored), morphed toward a straight line
+function pt(side, u) {
+  const t = u * Math.PI, sc = SC * (1 + 0.05 * S.beat);
+  let x = side * HX(t), y = HY(t);
+  const lx = side * 9, ly = lerp(5, -17, u);              // the straight line each half becomes
+  x = lerp(x, lx, S.m); y = lerp(y, ly, S.m);
+  const fx = side * lerp(2, 15, u), fy = -14;             // and finally a flat line lying down
+  x = lerp(x, fx, S.flat); y = lerp(y, fy, S.flat);
+  return [CX + x * sc + side * S.sep, CY - 60 - y * sc];
+}
+function half(side) { let d = ""; const n = 300, lim = Math.min(1, S.draw); for (let i = 0; i <= n; i++) { const u = i / n * lim; const p = pt(side, u); d += (d ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); } return d; }
+function draw(t) {
+  $("hL").setAttribute("d", half(-1)); $("hR").setAttribute("d", half(1));
+  const c = t < 4.6 ? col(1, CYAN, CYAN) : t < 13.8 ? col(Math.min(1, (t - 4.6) / 1.2), CYAN, PINK) : col(Math.min(1, (t - 13.8) / 2.5), PINK, RED);
+  ["hL", "hR"].forEach((id) => $(id).setAttribute("stroke", c)); $("dot").setAttribute("stroke", c); $("kv").setAttribute("fill", c);
+  const tip = pt(1, Math.min(1, S.draw)); $("dot").setAttribute("cx", tip[0]); $("dot").setAttribute("cy", tip[1]);
+  $("kv").textContent = "t = " + (Math.min(1, S.draw) * 2 * Math.PI).toFixed(2);
+}
+const st = { t: 0 };
+tl.to(st, { t: 22.44, duration: 22.44, ease: "none", onUpdate() { draw(st.t); } }, 0);
+// 1 · traced from the top notch around both sides to the tip (t: 0 → 2π)
+tl.fromTo(S, { draw: 0 }, { draw: 1, duration: 4.0, ease: "power1.inOut" }, 0.3);
+// 2 · «اگه میشه بمون» — a whole heart, beating with the song
+[0, 1, 2, 3].forEach((i) => { tl.to(S, { beat: 1, duration: 0.12, ease: "power2.out" }, 4.7 + i * 0.58); tl.to(S, { beat: 0, duration: 0.4, ease: "power2.in" }, 4.82 + i * 0.58); });
+// 3 · «بری جونمو…» — it lets go: the halves come apart at the tip and straighten
+tl.to(S, { sep: 60, duration: 1.2, ease: "power2.out" }, 7.2); tl.to(S, { m: 1, duration: 3.2, ease: "power1.inOut" }, 7.6);
+tl.fromTo("#lab", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 7.4); tl.to("#lab", { opacity: 0, duration: 0.4 }, 10.6);
+// 4 · «نرو» — two straight lines drifting apart
+tl.to(S, { sep: 250, duration: 2.5, ease: "power1.inOut" }, 11.2);
+// 5–6 · they lie down into one flat line, and fade
+tl.to(S, { flat: 1, sep: 0, duration: 3.4, ease: "power1.inOut" }, 13.8);
+tl.to(["#hL", "#hR", "#dot"], { opacity: 0.25, duration: 2.4 }, 19.8);
+LINES.forEach(([, , a, b], i) => { tl.fromTo("#ly" + i, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35 }, a); tl.to("#ly" + i, { opacity: 0, duration: 0.3 }, b - 0.3); });
+tl.to("#kk", { attr: { fill: "#ff5fa8" }, duration: 0.3 }, 4.4);
+window.__timelines["main"] = tl;
+</script></body></html>
