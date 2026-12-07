@@ -10,7 +10,8 @@
 <svg id="sv" class="clip L" viewBox="0 0 1080 1920" data-start="0" data-duration="15.75" data-track-index="1">
   <defs>
     <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glowR" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="big" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <rect width="1080" height="1920" fill="#000"/>
   <g id="wide"></g>
@@ -20,169 +21,207 @@
 <audio id="song" class="clip" src="assets/audio/song.mp3" data-start="0" data-duration="15.75" data-track-index="2" data-volume="1"></audio>
 </div>
 <script>
-// «نشد که از دلم جدا کنم تورو» in the «رفرنس متن» style: pure black, thin white line art, stick figures.
+// «نشد که از دلم جدا کنم تورو» in the «رفرنس متن» style: pure black, thin white line art; only the rope is red.
 // A boy (bottom) and a girl walking away (top) are tied by one rope. He tries to cut it three times —
-// scissors, an axe on a table, a car on a road — every time it snaps and every time it grows back. Then he sits down.
-const DUR = 15.75, WH = "#f2f2f2", GR = "#8a8a8a", LW = 3.5;
+// scissors, an axe on a table, a car on a road. Each time it snaps, the two ends slowly find each other and fuse again.
+// Then he lies down on the ground beside the road.
+const DUR = 15.75, WH = "#f2f2f2", GR = "#8a8a8a", RED = "#ff3b3b", LW = 3.4;
 const st = (w = LW, c = WH) => 'stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const stF = (w = LW, c = WH) => 'stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" fill="#000"';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const sm = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 const lerp = (a, b, u) => a + (b - a) * u;
 const eo = (u) => 1 - Math.pow(1 - clamp(u, 0, 1), 3), ei = (u) => Math.pow(clamp(u, 0, 1), 3);
+const eio = (u) => { u = clamp(u, 0, 1); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
 const f1 = (n) => n.toFixed(1);
 const P = (p) => f1(p[0]) + "," + f1(p[1]);
 
 // ---------- timing (song: 1.25 «نشد که از دلم», 3.15 «جدا کنم تورو», 4.95 «نشد، نشد گلم», 8.35 «برو، برو، برو»)
 const T = {
-  scisUp: 1.0, scisClose0: 2.25, snip1: 3.15, scisClose1: 3.75, heal1: 4.05,
-  table: 4.3, axeUp: 4.75, axeClose0: 5.25, chop: 5.62, axeClose1: 6.05, heal2: 6.35,
-  pan0: 6.6, pan1: 7.6, car0: 7.75, hit: 8.42, heal3: 9.15,
-  sit0: 9.55, sit1: 10.5, fade0: 15.0,
+  scisUp: 0.85, scisClose0: 1.95, snip: 3.15, crawl1: 3.5, fuse1: 4.3, scisClose1: 4.9,
+  table: 4.9, axeUp: 5.15, axeClose0: 5.5, chop: 5.85, crawl2: 6.2, fuse2: 6.95, axeClose1: 7.45,
+  pan0: 7.45, pan1: 8.05, car0: 7.95, hit: 8.42, crawl3: 8.8, fuse3: 9.5,
+  lie0: 10.0, lie1: 10.95, fade0: 15.0,
 };
+// how far the rope is parted: snaps fast, hangs apart, then the ends crawl back and fuse
+const gapAt = (t, snap, c0, fuse) => t < snap ? 0 : t < c0 ? eo((t - snap) / 0.14) * (1 + 0.06 * Math.sin((t - snap) * 9)) : t < fuse ? 1 - eio((t - c0) / (fuse - c0)) : 0;
 
-// ---------- a line-art person seen from behind; (x, y) = feet, s = scale. Returns svg + hand positions.
-function arm(S, Tg, L1, L2, bend) { let dx = Tg[0] - S[0], dy = Tg[1] - S[1], d = Math.hypot(dx, dy); const mx = L1 + L2 - 0.5;
+// ---------- a line-art person seen from behind. (x, y) = feet; s = scale; rot = lying rotation (deg, about the hips at the ground).
+function arm2(S, Tg, L1, L2, bend) { let dx = Tg[0] - S[0], dy = Tg[1] - S[1], d = Math.hypot(dx, dy); const mx = L1 + L2 - 0.5;
   if (d > mx) { dx *= mx / d; dy *= mx / d; d = mx; } const a = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)), th = Math.atan2(dy, dx);
-  const E = [S[0] + L1 * Math.cos(th + bend * a), S[1] + L1 * Math.sin(th + bend * a)]; return [E, [S[0] + dx, S[1] + dy]]; }
+  return [[S[0] + L1 * Math.cos(th + bend * a), S[1] + L1 * Math.sin(th + bend * a)], [S[0] + dx, S[1] + dy]]; }
 function person(x, y, s, o = {}) {
-  const sit = o.sit || 0, walk = o.walk || 0, amp = o.amp || 0, girl = !!o.girl, bob = Math.abs(Math.sin(walk)) * 6 * amp;
-  const X = (px) => x + px * s, Y = (py) => y + py * s;
-  const hip = -92 + sit * 92 + bob, sh = -190 + sit * 100 + bob, hd = -244 + sit * 104 + bob + (o.headDown || 0) * 14;
+  const girl = !!o.girl, walk = o.walk || 0, amp = o.amp || 0, t = o.t || 0, rot = (o.rot || 0) * Math.PI / 180, kneel = o.kneel || 0;
+  const breathe = Math.sin(t * 2.2) * 1.6, bob = Math.abs(Math.sin(walk)) * 5 * amp, sway = Math.sin(walk) * 4 * amp;
+  // local → screen (local origin = feet centre, y up negative); rotation about a pivot at hip height on the ground
+  const pivY = -6, cr = Math.cos(rot), sr = Math.sin(rot);
+  const L = (lx, ly) => { const px = lx, py = ly - pivY; const rx = px * cr - py * sr, ry = px * sr + py * cr; return [x + rx * s, y + (ry + pivY) * s]; };
+  const LP = (lx, ly) => P(L(lx, ly));
+  const hipY = -94 + bob + kneel * 46, shY = -192 + bob + breathe * 0.3 + kneel * 50, headY = -248 + bob + breathe * 0.4 + kneel * 52 + (o.headDown || 0) * 8;
   let g = "";
-  // legs
-  if (sit > 0.01) { for (const sg of [-1, 1]) g += '<path d="M ' + P([X(sg * 46), Y(-6)]) + ' C ' + P([X(sg * 60), Y(-6)]) + ' ' + P([X(sg * 70), Y(-30 * sit)]) + ' ' + P([X(sg * 62), Y(-44 * sit)]) + '" ' + st() + '/>';
-    if (sit < 0.99) for (const sg of [-1, 1]) g += '<path d="M ' + P([X(sg * 18), Y(hip)]) + ' L ' + P([X(sg * 22), Y(0)]) + '" ' + st() + ' opacity="' + f1(1 - sit) + '"/>'; }
-  else for (const sg of [-1, 1]) { const ph = Math.sin(walk + (sg > 0 ? 0 : Math.PI)) * amp; g += '<path d="M ' + P([X(sg * 18), Y(hip)]) + ' L ' + P([X(sg * 22 + ph * 22), Y(0 - Math.max(0, ph) * 10)]) + '" ' + st() + '/>'; }
-  // body
-  if (girl) g += '<path d="M ' + P([X(-30), Y(sh - 6)]) + ' L ' + P([X(30), Y(sh - 6)]) + ' L ' + P([X(54), Y(hip + 6)]) + ' L ' + P([X(-54), Y(hip + 6)]) + ' Z" fill="#000" ' + st().replace('fill="none"', "") + '/>';
-  else g += '<path d="M ' + P([X(-34), Y(sh - 4)]) + ' C ' + P([X(-44), Y(sh - 4)]) + ' ' + P([X(-46), Y(sh + 6)]) + ' ' + P([X(-46), Y(sh + 14)]) + ' L ' + P([X(-46), Y(hip)]) + ' L ' + P([X(46), Y(hip)]) + ' L ' + P([X(46), Y(sh + 14)]) + ' C ' + P([X(46), Y(sh + 6)]) + ' ' + P([X(44), Y(sh - 4)]) + ' ' + P([X(34), Y(sh - 4)]) + ' Z" fill="#000" ' + st().replace('fill="none"', "") + '/>';
-  // arms (targets in local coords relative to feet)
-  const SL = [X(girl ? -28 : -42), Y(sh + 10)], SR = [X(girl ? 28 : 42), Y(sh + 10)];
-  const tl = o.handL || [-64, -102 + sit * 60], tr = o.handR || [64, -102 + sit * 60];
-  const [EL, HL] = arm(SL, [X(tl[0]), Y(tl[1])], 58 * s, 58 * s, 1), [ER, HR] = arm(SR, [X(tr[0]), Y(tr[1])], 58 * s, 58 * s, -1);
-  g += '<path d="M ' + P(SL) + ' L ' + P(EL) + ' L ' + P(HL) + ' M ' + P(SR) + ' L ' + P(ER) + ' L ' + P(HR) + '" ' + st() + '/>';
-  // head (and the girl's ponytail)
-  if (girl) { const sw = Math.sin(walk * 1) * 6; g += '<path d="M ' + P([X(0), Y(hd - 6)]) + ' C ' + P([X(20 + sw), Y(hd + 10)]) + ' ' + P([X(6 + sw), Y(hd + 44)]) + ' ' + P([X(14 + sw), Y(hd + 62)]) + '" ' + st() + '/>'; }
-  g += '<circle cx="' + f1(X(0)) + '" cy="' + f1(Y(hd)) + '" r="' + f1(30 * s) + '" fill="#000" ' + st().replace('fill="none"', "") + '/>';
-  return { svg: g, HL, HR }; }
+  // legs: hip → knee → foot, feet lift in turn while walking; kneeling folds them
+  for (const sg of [-1, 1]) { const ph = Math.sin(walk + (sg > 0 ? 0 : Math.PI)), lift = Math.max(0, ph) * 16 * amp;
+    const hx = sg * 17 + sway, fx = sg * 21 + sway * 0.3, fy = -lift, kx = sg * (21 + 4 * amp * Math.max(0, ph)) + sway * 0.6, ky = lerp(hipY, fy, 0.5) - lift * 0.4;
+    const kx2 = lerp(kx, sg * 40, kneel), ky2 = lerp(ky, -10, kneel), fx2 = lerp(fx, sg * 30, kneel), fy2 = lerp(fy, 0, kneel);
+    g += '<path d="M ' + LP(hx, hipY) + ' L ' + LP(kx2, ky2) + ' L ' + LP(fx2, fy2) + '" ' + st() + '/>';
+    g += '<path d="M ' + LP(fx2 - sg * 4 - 8, fy2 + 2) + ' Q ' + LP(fx2, fy2 - 10) + ' ' + LP(fx2 + 9, fy2 + 2) + ' Z" ' + stF(2.6) + '/>'; } // shoes
+  // torso
+  if (girl) { g += '<path d="M ' + LP(-27, shY - 4) + ' L ' + LP(27, shY - 4) + ' L ' + LP(24, shY + 44) + ' L ' + LP(52, hipY + 8) + ' Q ' + LP(0, hipY + 16) + ' ' + LP(-52, hipY + 8) + ' L ' + LP(-24, shY + 44) + ' Z" ' + stF() + '/>';
+    g += '<path d="M ' + LP(-24, shY + 44) + ' Q ' + LP(0, shY + 50) + ' ' + LP(24, shY + 44) + '" ' + st(2.2) + '/>';
+    for (const k of [-1, 0, 1]) g += '<path d="M ' + LP(k * 12, shY + 54) + ' L ' + LP(k * 26, hipY + 8) + '" ' + st(1.6, GR) + '/>'; }
+  else { g += '<path d="M ' + LP(-36, shY - 4) + ' Q ' + LP(-46, shY - 2) + ' ' + LP(-46, shY + 14) + ' L ' + LP(-43, hipY + 2) + ' Q ' + LP(0, hipY + 7) + ' ' + LP(43, hipY + 2) + ' L ' + LP(46, shY + 14) + ' Q ' + LP(46, shY - 2) + ' ' + LP(36, shY - 4) + ' Z" ' + stF() + '/>';
+    g += '<path d="M ' + LP(0, shY + 8) + ' L ' + LP(0, hipY - 6) + '" ' + st(1.6, GR) + '/><path d="M ' + LP(-42, hipY - 12) + ' Q ' + LP(0, hipY - 6) + ' ' + LP(42, hipY - 12) + '" ' + st(1.8, GR) + '/>'; }
+  // neck & collar
+  g += '<path d="M ' + LP(0, shY - 4) + ' L ' + LP(0, headY + 26) + '" ' + st() + '/>';
+  g += '<path d="M ' + LP(-16, shY - 3) + ' Q ' + LP(0, shY + 8) + ' ' + LP(16, shY - 3) + '" ' + st(2.2) + '/>';
+  // arms: shoulder → elbow → hand, with a small round hand
+  const sx = girl ? 27 : 40, SLl = [-sx, shY + 8], SRl = [sx, shY + 8];
+  const hl = o.handL || [-58 + Math.sin(walk) * 10 * amp, -88 + bob], hr = o.handR || [58 - Math.sin(walk) * 10 * amp, -88 + bob];
+  const [ELl, HLl] = arm2(SLl, hl, 57, 55, 1), [ERl, HRl] = arm2(SRl, hr, 57, 55, -1);
+  g += '<path d="M ' + LP(...SLl) + ' L ' + LP(...ELl) + ' L ' + LP(...HLl) + '" ' + st() + '/><path d="M ' + LP(...SRl) + ' L ' + LP(...ERl) + ' L ' + LP(...HRl) + '" ' + st() + '/>';
+  for (const h of [HLl, HRl]) { const q = L(...h); g += '<circle cx="' + f1(q[0]) + '" cy="' + f1(q[1]) + '" r="' + f1(6 * s) + '" ' + stF(2.4) + '/>'; }
+  // head from behind: ears, hair
+  const hc = L(0, headY);
+  if (girl) { const sw = Math.sin(walk * 0.5 + 1) * 8 * amp + Math.sin(t * 1.7) * 3;
+    g += '<path d="M ' + LP(-4, headY + 18) + ' C ' + LP(14 + sw, headY + 34) + ' ' + LP(-2 + sw, headY + 62) + ' ' + LP(10 + sw * 1.4, headY + 84) + ' C ' + LP(-6 + sw, headY + 66) + ' ' + LP(-14 + sw * 0.6, headY + 40) + ' ' + LP(-4, headY + 18) + ' Z" ' + stF(2.6) + '/>'; }
+  for (const sg of [-1, 1]) g += '<path d="M ' + LP(sg * 29, headY - 6) + ' Q ' + LP(sg * 37, headY) + ' ' + LP(sg * 29, headY + 8) + '" ' + st(2.2) + '/>';
+  g += '<circle cx="' + f1(hc[0]) + '" cy="' + f1(hc[1]) + '" r="' + f1(30 * s) + '" ' + stF() + '/>';
+  if (girl) { g += '<path d="M ' + LP(-30, headY + 2) + ' Q ' + LP(-24, headY + 22) + ' ' + LP(-12, headY + 26) + ' M ' + LP(30, headY + 2) + ' Q ' + LP(24, headY + 22) + ' ' + LP(12, headY + 26) + '" ' + st(2.2) + '/>';
+    for (const k of [-14, 0, 14]) g += '<path d="M ' + LP(k * 0.6, headY - 28) + ' Q ' + LP(k, headY - 8) + ' ' + LP(k * 1.1, headY + 14) + '" ' + st(1.6, GR) + '/>';
+    g += '<circle cx="' + f1(L(0, headY + 14)[0]) + '" cy="' + f1(L(0, headY + 14)[1]) + '" r="' + f1(5 * s) + '" ' + stF(2.2) + '/>'; }
+  else { for (const k of [-16, -6, 4, 14]) g += '<path d="M ' + LP(k, headY - 30 + Math.abs(k) * 0.3) + ' q ' + f1(4 * s) + ',' + f1(10 * s) + ' ' + f1(1 * s) + ',' + f1(20 * s) + '" ' + st(1.8, GR) + '/>';
+    g += '<path d="M ' + LP(-28, headY - 8) + ' Q ' + LP(0, headY - 2) + ' ' + LP(28, headY - 8) + '" ' + st(1.8, GR) + '/>'; }
+  return { svg: g, HL: L(...HLl), HR: L(...HRl) }; }
 
-// ---------- the rope: a smooth curve through anchors, which can be cut at u and heal again
+// ---------- the rope (red): a smooth curve through anchors; it can be cut at u, and fuse again
 function catmull(pts, n) { const out = []; const Q = [pts[0], ...pts, pts[pts.length - 1]];
   for (let i = 1; i < Q.length - 2; i++) for (let k = 0; k < n; k++) { const u = k / n, [p0, p1, p2, p3] = [Q[i - 1], Q[i], Q[i + 1], Q[i + 2]];
     const f = (a, b, c, d) => 0.5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u); out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]); }
   out.push(pts[pts.length - 1]); return out; }
-function sagPts(A, B, sag, mids = []) { if (mids.length) return catmull([A, ...mids, B], 26); const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + sag]; return catmull([A, M, B], 30); }
-// gap: 0 = whole, 1 = fully parted; droop pulls the free ends down
-function ropeSvg(pts, cutU, gap, t, w = LW, extra = "") { if (gap <= 0.001) return '<path d="M ' + pts.map(P).join(" L ") + '" ' + st(w) + ' ' + extra + '/>';
-  const n = pts.length - 1, ci = Math.round(cutU * n), g = Math.max(1, Math.round(gap * n * 0.06));
-  const a = pts.slice(0, Math.max(1, ci - g) + 1).map((p, i, arr) => { const k = Math.pow(i / (arr.length - 1), 3); return [p[0] + Math.sin(t * 18 + i * 0.3) * 4 * gap * k, p[1] + 60 * gap * k]; });
-  const b = pts.slice(Math.min(n - 1, ci + g)).map((p, i, arr) => { const k = Math.pow(1 - i / (arr.length - 1), 3); return [p[0] - Math.sin(t * 16 + i * 0.3) * 4 * gap * k, p[1] - 30 * gap * k]; });
-  const fr = (e, d) => { let s = ""; for (let j = -1; j <= 1; j++) s += '<path d="M ' + P(e) + ' l ' + f1(d[0] * 12 + j * 6) + ',' + f1(d[1] * 12 + j * 5) + '" ' + st(2) + '/>'; return s; };
-  const ea = a[a.length - 1], eb = b[0];
-  return '<path d="M ' + a.map(P).join(" L ") + '" ' + st(w) + ' ' + extra + '/><path d="M ' + b.map(P).join(" L ") + '" ' + st(w) + ' ' + extra + '/>' + fr(ea, [0.3, 0.9]) + fr(eb, [-0.3, -0.9]); }
-// how parted the rope is around a snap: snaps fast, hangs, then grows back
-const gapAt = (t, snap, heal) => t < snap ? 0 : t < heal ? eo((t - snap) / 0.12) : 1 - sm(heal, heal + 0.5, t);
-function sparkle(p, k) { if (k <= 0) return ""; let s = '<circle cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="' + f1(10 + 30 * (1 - k)) + '" ' + st(2) + ' opacity="' + f1(k) + '" filter="url(#glow)"/>';
-  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r0 = 18 + 34 * (1 - k), r1 = r0 + 16; s += '<path d="M ' + P([p[0] + Math.cos(a) * r0, p[1] + Math.sin(a) * r0]) + ' L ' + P([p[0] + Math.cos(a) * r1, p[1] + Math.sin(a) * r1]) + '" ' + st(2.5) + ' opacity="' + f1(k) + '" filter="url(#glow)"/>'; } return s; }
-const healGlow = (t, heal) => t > heal + 0.3 && t < heal + 0.95 ? 1 - (t - heal - 0.3) / 0.65 : 0;
+function sagPts(A, B, sag, mids = []) { if (mids.length) return catmull([A, ...mids, B], 30); const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + sag]; return catmull([A, M, B], 40); }
+const ropePath = (pts, w) => '<path d="M ' + pts.map(P).join(" L ") + '" ' + st(w, RED) + ' filter="url(#glowR)"/>';
+function ropeSvg(pts, cutU, gap, t, w = LW + 0.6, span = 0.07, reach = 1) {
+  if (gap <= 0.001) return ropePath(pts, w);
+  const n = pts.length - 1, ci = Math.round(cutU * n), g = Math.max(1, Math.round(gap * n * span));
+  // free ends hang a little and reach for each other, swaying
+  const a = pts.slice(0, Math.max(1, ci - g) + 1).map((p, i, arr) => { const k = Math.pow(i / (arr.length - 1), 2.5); return [p[0] + Math.sin(t * 7 + i * 0.25) * 5 * gap * k * reach, p[1] + 40 * gap * k]; });
+  const b = pts.slice(Math.min(n - 1, ci + g)).map((p, i, arr) => { const k = Math.pow(1 - i / (arr.length - 1), 2.5); return [p[0] - Math.sin(t * 6.3 + i * 0.25) * 5 * gap * k * reach, p[1] - 20 * gap * k]; });
+  const fray = (e, d) => { let s = ""; for (let j = -1; j <= 1; j++) s += '<path d="M ' + P(e) + ' l ' + f1(d[0] * 13 + j * 6) + ',' + f1(d[1] * 13 + j * 5) + '" ' + st(2, RED) + '/>'; return s; };
+  return ropePath(a, w) + ropePath(b, w) + fray(a[a.length - 1], [0.3, 0.9]) + fray(b[0], [-0.3, -0.9]); }
+// the fuse: a red flash at the joint, a ring, and a pulse running along the rope to both ends
+function fuseFx(pts, cutU, t, fuse, scale = 1) { const age = t - fuse; if (age < 0 || age > 1.1) return ""; const n = pts.length - 1, c = pts[Math.round(cutU * n)];
+  let s = ""; const k = 1 - age / 1.1;
+  s += '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="' + f1((8 + 10 * k) * scale) + '" fill="' + RED + '" opacity="' + f1(0.9 * k) + '" filter="url(#big)"/>';
+  s += '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="' + f1((12 + 70 * (1 - k)) * scale) + '" ' + st(2.2 * scale, RED) + ' opacity="' + f1(0.8 * k) + '"/>';
+  for (const dir of [-1, 1]) { const u = cutU + dir * eo(age / 1.0) * 0.5; if (u < 0 || u > 1) continue; const p = pts[Math.round(clamp(u, 0, 1) * n)];
+    s += '<circle cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="' + f1(7 * scale) + '" fill="#ffd0d0" opacity="' + f1(k) + '" filter="url(#glowR)"/>'; }
+  return s; }
 
 // ---------- props
-function scissors(c, ang, s, rot) { // pivot at c, blades point along rot
-  const tf = 'transform="translate(' + P(c) + ') rotate(' + f1(rot) + ') scale(' + s + ')"';
-  const blade = (sg) => '<g transform="rotate(' + f1(sg * ang) + ')"><path d="M 0,0 L 120,' + (sg * 8) + ' L 132,0 L 0,' + (-sg * 6) + ' Z" fill="#000" ' + st(LW / s).replace('fill="none"', "") + '/><path d="M 0,0 L -46,' + (-sg * 10) + '" ' + st(LW / s) + '/><ellipse cx="-66" cy="' + (-sg * 16) + '" rx="22" ry="15" ' + st(LW / s) + '/></g>';
-  return '<g ' + tf + '>' + blade(1) + blade(-1) + '<circle r="4" fill="' + WH + '"/></g>'; }
-function axe(head, rot, s) { return '<g transform="translate(' + P(head) + ') rotate(' + f1(rot) + ') scale(' + s + ')"><path d="M 0,-10 L 0,-560" ' + st(LW / s + 3) + '/><path d="M 0,-560 L 0,-10" ' + st(LW / s) + ' stroke="#000" stroke-width="' + (LW / s + 3 - 2 * LW / s) + '"/><path d="M -10,-46 L -10,22 L -96,48 C -112,10 -112,-30 -96,-66 Z" fill="#000" ' + st(LW / s).replace('fill="none"', "") + '/><path d="M -10,-40 L 18,-34 L 18,16 L -10,16" fill="#000" ' + st(LW / s).replace('fill="none"', "") + '/></g>'; }
-function axe2(hd, hands, s) { const dx = hands[0] - hd[0], dy = hands[1] - hd[1], d = Math.hypot(dx, dy), u = [dx / d, dy / d], n = [u[1], -u[0]]; // n: the leading side (clockwise swing)
+function scissors(c, ang, s, rot) {
+  const tf = 'transform="translate(' + P(c) + ') rotate(' + f1(rot) + ') scale(' + s + ')"', w = LW / s;
+  const blade = (sg) => '<g transform="rotate(' + f1(sg * ang) + ')"><path d="M 0,0 L 126,' + (sg * 7) + ' Q 136,0 130,' + (-sg * 2) + ' L 0,' + (-sg * 7) + ' Z" ' + stF(w) + '/><path d="M 14,' + (-sg * 2) + ' L 110,' + (sg * 2) + '" ' + st(w * 0.5, GR) + '/><path d="M 0,0 L -44,' + (-sg * 12) + '" ' + st(w) + '/><ellipse cx="-66" cy="' + (-sg * 18) + '" rx="24" ry="16" ' + st(w) + '/></g>';
+  return '<g ' + tf + '>' + blade(1) + blade(-1) + '<circle r="5" ' + stF(w) + '/></g>'; }
+function axe2(hd, hands, s) { const dx = hands[0] - hd[0], dy = hands[1] - hd[1], d = Math.hypot(dx, dy), u = [dx / d, dy / d], n = [u[1], -u[0]];
   const Q = (a, b) => P([hd[0] + u[0] * a * s + n[0] * b * s, hd[1] + u[1] * a * s + n[1] * b * s]);
-  return '<path d="M ' + P(hd) + ' L ' + P([hd[0] + u[0] * Math.min(d, 9999), hd[1] + u[1] * Math.min(d, 9999)]) + '" ' + st(LW + 1) + '/>' +
-    '<path d="M ' + Q(-22, -14) + ' L ' + Q(26, -14) + ' L ' + Q(18, 34) + ' C ' + Q(40, 70) + ' ' + Q(48, 90) + ' ' + Q(52, 104) + ' C ' + Q(10, 118) + ' ' + Q(-34, 108) + ' ' + Q(-58, 92) + ' C ' + Q(-50, 76) + ' ' + Q(-36, 58) + ' ' + Q(-18, 34) + ' Z" fill="#000" ' + st().replace('fill="none"', "") + '/>'; }
-function car(x, y, s, t) { const X = (v) => x + v * s, Y = (v) => y + v * s; const wheel = (cx) => { const a = t * 30; let w = '<circle cx="' + f1(X(cx)) + '" cy="' + f1(Y(-36)) + '" r="' + f1(34 * s) + '" fill="#000" ' + st().replace('fill="none"', "") + '/>';
-    for (let i = 0; i < 3; i++) { const q = a + i * 2.094; w += '<path d="M ' + P([X(cx), Y(-36)]) + ' L ' + P([X(cx) + Math.cos(q) * 26 * s, Y(-36) + Math.sin(q) * 26 * s]) + '" ' + st(2) + '/>'; } return w; };
-  const body = [[-210, -44], [-210, -96], [-130, -108], [-70, -170], [70, -170], [130, -108], [214, -98], [222, -60], [214, -44]];
-  let g = '<path d="M ' + body.map(([a, b]) => P([X(a), Y(b)])).join(" L ") + ' Z" fill="#000" ' + st().replace('fill="none"', "") + '/>';
-  g += '<path d="M ' + P([X(-112), Y(-108)]) + ' L ' + P([X(-62), Y(-158)]) + ' L ' + P([X(-4), Y(-158)]) + ' L ' + P([X(-4), Y(-108)]) + ' Z M ' + P([X(10), Y(-108)]) + ' L ' + P([X(10), Y(-158)]) + ' L ' + P([X(62), Y(-158)]) + ' L ' + P([X(110), Y(-108)]) + ' Z" ' + st(2.5) + '/>';
-  g += '<path d="M ' + P([X(196), Y(-84)]) + ' L ' + P([X(214), Y(-84)]) + '" ' + st(5) + ' filter="url(#soft)"/>';
-  return g + wheel(-122) + wheel(130); }
-function table(cx, ty, w) { return '<path d="M ' + P([cx - w / 2, ty]) + ' L ' + P([cx + w / 2, ty]) + ' L ' + P([cx + w / 2 - 14, ty + 22]) + ' L ' + P([cx - w / 2 + 14, ty + 22]) + ' Z" fill="#000" ' + st().replace('fill="none"', "") + '/><path d="M ' + P([cx - w / 2 + 30, ty + 22]) + ' L ' + P([cx - w / 2 + 34, ty + 120]) + ' M ' + P([cx + w / 2 - 30, ty + 22]) + ' L ' + P([cx + w / 2 - 34, ty + 120]) + '" ' + st() + '/>'; }
-function road(x0, x1, y0, y1, t, off) { let g = '<path d="M ' + P([x0, y0]) + ' L ' + P([x1, y0]) + ' M ' + P([x0, y1]) + ' L ' + P([x1, y1]) + '" ' + st() + '/>';
-  const yc = (y0 + y1) / 2; for (let x = x0 - ((off % 120) + 120) % 120; x < x1; x += 120) g += '<path d="M ' + P([Math.max(x0, x), yc]) + ' L ' + P([Math.min(x1, x + 60), yc]) + '" ' + st(3, GR) + '/>'; return g; }
+  return '<path d="M ' + P(hd) + ' L ' + P(hands) + '" ' + st(LW + 1.4) + '/><path d="M ' + P(hd) + ' L ' + P(hands) + '" ' + st(LW - 1.6, "#000") + '/>' +
+    '<path d="M ' + Q(-22, -14) + ' L ' + Q(26, -14) + ' L ' + Q(18, 34) + ' C ' + Q(40, 70) + ' ' + Q(48, 90) + ' ' + Q(52, 104) + ' C ' + Q(10, 118) + ' ' + Q(-34, 108) + ' ' + Q(-58, 92) + ' C ' + Q(-50, 76) + ' ' + Q(-36, 58) + ' ' + Q(-18, 34) + ' Z" ' + stF() + '/>' +
+    '<path d="M ' + Q(-50, 86) + ' C ' + Q(-20, 100) + ' ' + Q(20, 104) + ' ' + Q(46, 96) + '" ' + st(1.6, GR) + '/>'; }
+function car(x, y, s, t) { const X = (v) => x + v * s, Y = (v) => y + v * s; const wheel = (cx) => { const a = t * 30; let w = '<circle cx="' + f1(X(cx)) + '" cy="' + f1(Y(-36)) + '" r="' + f1(34 * s) + '" ' + stF() + '/><circle cx="' + f1(X(cx)) + '" cy="' + f1(Y(-36)) + '" r="' + f1(12 * s) + '" ' + st(2) + '/>';
+    for (let i = 0; i < 5; i++) { const q = a + i * 1.2566; w += '<path d="M ' + P([X(cx) + Math.cos(q) * 12 * s, Y(-36) + Math.sin(q) * 12 * s]) + ' L ' + P([X(cx) + Math.cos(q) * 28 * s, Y(-36) + Math.sin(q) * 28 * s]) + '" ' + st(1.8) + '/>'; } return w; };
+  const body = [[-212, -44], [-214, -92], [-136, -106], [-78, -166], [64, -168], [128, -108], [212, -98], [224, -64], [216, -44]];
+  let g = '<path d="M ' + body.map(([a, b]) => P([X(a), Y(b)])).join(" L ") + ' Z" ' + stF() + '/>';
+  g += '<path d="M ' + P([X(-118), Y(-108)]) + ' L ' + P([X(-70), Y(-156)]) + ' L ' + P([X(-6), Y(-156)]) + ' L ' + P([X(-6), Y(-108)]) + ' Z M ' + P([X(8), Y(-108)]) + ' L ' + P([X(8), Y(-156)]) + ' L ' + P([X(58), Y(-156)]) + ' L ' + P([X(110), Y(-108)]) + ' Z" ' + st(2.4) + '/>';
+  g += '<path d="M ' + P([X(-200), Y(-70)]) + ' L ' + P([X(206), Y(-74)]) + ' M ' + P([X(-30), Y(-100)]) + ' L ' + P([X(-12), Y(-100)]) + '" ' + st(1.6, GR) + '/>';
+  g += '<path d="M ' + P([X(198), Y(-86)]) + ' L ' + P([X(216), Y(-86)]) + '" ' + st(5) + ' filter="url(#glow)"/>';
+  return g + wheel(-124) + wheel(132); }
+function table(cx, ty, w) { return '<path d="M ' + P([cx - w / 2, ty]) + ' L ' + P([cx + w / 2, ty]) + ' L ' + P([cx + w / 2 - 12, ty + 20]) + ' L ' + P([cx - w / 2 + 12, ty + 20]) + ' Z" ' + stF() + '/><path d="M ' + P([cx - w / 2 + 30, ty + 20]) + ' L ' + P([cx - w / 2 + 34, ty + 120]) + ' M ' + P([cx + w / 2 - 30, ty + 20]) + ' L ' + P([cx + w / 2 - 34, ty + 120]) + ' M ' + P([cx - w / 2 + 40, ty + 10]) + ' L ' + P([cx + w / 2 - 60, ty + 10]) + '" ' + st() + '/>'; }
+function road(y0, y1, off) { let g = '<path d="M -20,' + y0 + ' L 1100,' + y0 + ' M -20,' + y1 + ' L 1100,' + y1 + '" ' + st() + '/>';
+  const yc = (y0 + y1) / 2; for (let x = -((off % 120) + 120) % 120; x < 1100; x += 120) g += '<path d="M ' + P([x, yc]) + ' L ' + P([x + 60, yc]) + '" ' + st(3, GR) + '/>'; return g; }
 
 // ---------- the girl: always walking away at the top, getting smaller
-function girlAt(t, cx) { const s = lerp(0.78, 0.3, sm(0, DUR, t) * 0.35 + (t / DUR) * 0.65); const y = lerp(800, 500, t / DUR);
-  const p = person(540 - cx * 0.06, y, s, { girl: true, walk: t * 7, amp: 0.9, handL: [-60, -100], handR: [58, -104] }); return p; }
+function girlAt(t, cx) { const s = lerp(0.8, 0.3, (t / DUR) * 0.7 + sm(0, DUR, t) * 0.3), y = lerp(800, 500, t / DUR);
+  return person(540 - cx * 0.06, y, s, { girl: true, walk: t * 6.5, amp: 0.9, t, handL: [-56, -92] }); }
 
 // ---------- the wide shot
 function wide(t) {
-  const cx = 1080 * (t < T.pan0 ? 0 : t > T.pan1 ? 1 : (1 - Math.cos(Math.PI * (t - T.pan0) / (T.pan1 - T.pan0))) / 2);
-  let g = "";
-  // ground: a faint horizon line and a path toward the girl
-  g += '<path d="M 60,' + 900 + ' L 1020,900" ' + st(2, "#3a3a3a") + '/>';
+  const pu = t < T.pan0 ? 0 : t > T.pan1 ? 1 : eio((t - T.pan0) / (T.pan1 - T.pan0)), cx = 1080 * pu;
+  let g = '<path d="M 60,900 L 1020,900" ' + st(2, "#3a3a3a") + '/>';
   const girl = girlAt(t, cx);
-  // boy: world position, pose by time
-  let bx = 500, by = 1660, walk = 0, amp = 0, sit = 0, handR = [64, -76], headDown = 0;
-  if (t > T.pan0) { const u = clamp((t - T.pan0) / (T.pan1 - T.pan0), 0, 1); bx = lerp(500, 1720, u); walk = (t - T.pan0) * 11; amp = Math.sin(Math.PI * u); }
-  const bsx = bx - cx; // screen x
-  if (t > T.sit0) { sit = eo((t - T.sit0) / (T.sit1 - T.sit0)); headDown = sit; }
-  // right hand: scissors up to the rope, then the axe overhead and down, then empty
-  let tool = "";
-  const handL = t > T.sit0 ? [lerp(-64, -74, sit), lerp(-76, -14, sit)] : [-64, -76];
-  if (t > T.scisUp && t < T.heal1 + 0.4) { const u = eo((t - T.scisUp) / 0.5); handR = [lerp(64, 30, u), lerp(-76, -196, u)]; }
-  if (t > T.table && t < T.heal2 + 0.2) { const up = eo((t - T.axeUp) / 0.4), down = t > T.chop - 0.12 ? eo((t - T.chop + 0.12) / 0.12) : 0;
-    handR = [lerp(64, lerp(40, 110, down), up), lerp(-76, lerp(-320, -160, down), up)]; }
-  if (t > T.sit0) handR = [lerp(64, 74, sit), lerp(-76, -14, sit)];
-  const boy = person(bsx, by, 1.3, { walk, amp, sit, handL, handR, headDown });
-  // table beside him (axe attempt)
-  const tIn = sm(T.table, T.table + 0.3, t) * (1 - sm(T.pan0, T.pan0 + 0.4, t));
-  const TX = 800 - cx, TY = 1470;
+  // the boy
+  let bx = 500, walk = 0, amp = 0, rot = 0, kneel = 0, headDown = 0;
+  const by = 1660, s = 1.3;
+  if (t > T.pan0 - 0.1) { const u = clamp((t - T.pan0 + 0.1) / (T.pan1 - T.pan0 + 0.25), 0, 1); bx = lerp(500, 1720, eio(u)); walk = (t - T.pan0) * 10; amp = Math.sin(Math.PI * u); }
+  let handL = [-60, -86], handR = [60, -86];
+  if (t > T.scisUp && t < T.scisClose1 + 0.3) { const u = eio((t - T.scisUp) / 0.6) * (1 - eio((t - T.scisClose1) / 0.3)); handR = [lerp(60, 26, u), lerp(-86, -190, u)]; }
+  let axeState = 0, chopDown = 0;
+  if (t > T.table + 0.1 && t < T.axeClose1 + 0.6) { axeState = eio((t - T.axeUp) / 0.35); chopDown = t > T.axeClose1 ? 1 : 0;
+    handR = [lerp(60, lerp(36, 120, chopDown), axeState), lerp(-86, lerp(-320, -150, chopDown), axeState)];
+    if (t > T.axeClose1 + 0.25) { const u = eio((t - T.axeClose1 - 0.25) / 0.35); handR = [lerp(120, 60, u), lerp(-150, -86, u)]; } }
+  // lying down: kneel, then tip over onto his side, arm reaching up toward her
+  let liePos = 0;
+  if (t > T.lie0) { kneel = eio((t - T.lie0) / 0.4) * (1 - eio((t - T.lie0 - 0.45) / 0.45)); liePos = eio((t - T.lie0 - 0.35) / 0.6); rot = 90 * liePos; headDown = kneel;
+    handL = [lerp(-60, -150, liePos), lerp(-86, -150, liePos)]; handR = [lerp(60, 20, liePos), lerp(-86, -60, liePos)]; }
+  const bsx = bx - cx - 120 * liePos, bsy = by - 40 * liePos;
+  const boy = person(bsx, bsy, s, { walk, amp, rot, kneel, headDown, handL, handR, t });
+  // the table (axe attempt)
+  const tIn = sm(T.table, T.table + 0.3, t) * (1 - sm(T.pan0, T.pan0 + 0.3, t)), TX = 800 - cx, TY = 1470;
   if (tIn > 0) g += '<g opacity="' + f1(tIn) + '">' + table(TX, TY, 300) + '</g>';
-  // road (car attempt) in the second half of the world
-  const RX0 = 1080 - 120 - cx, R0 = 1060, R1 = 1230;
-  if (cx > 1) g += road(Math.max(0, RX0), 1080, R0, R1, t, 0) + (RX0 > 0 ? '<path d="M ' + P([RX0, R0]) + ' L ' + P([RX0, R1]) + '" ' + st(2, "#3a3a3a") + '/>' : "");
-  // rope anchors
+  // the road (car attempt), sliding in with the pan
+  const R0 = 1060, R1 = 1230;
+  if (pu > 0) g += '<g transform="translate(' + f1(1080 * (1 - pu)) + ',0)">' + road(R0, R1, 0) + '</g>';
+  // rope
   const A = boy.HL, B = girl.HL;
-  let pts, cutU = 0.5, gap = 0, heal = 0, healAt = 0;
-  if (t >= T.table + 0.2 && t < T.pan0 + 0.3) { const tp = [TX - 40, TY - 3]; pts = sagPts(A, B, 0, [[lerp((A[0] + tp[0]) / 2, tp[0], 0.3), TY + 30], tp, [tp[0] + 20, TY - 40]]);
-    cutU = 0.38; gap = gapAt(t, T.chop, T.heal2); heal = healGlow(t, T.heal2); }
-  else { pts = sagPts(A, B, 40 + 30 * Math.sin(t * 1.3));
-    if (t < T.table) { cutU = 0.62; gap = gapAt(t, T.snip1, T.heal1); heal = healGlow(t, T.heal1); }
-    else { // road: cut where the rope crosses the car lane
-      const yl = 1170; let best = 0; pts.forEach((p, i) => { if (Math.abs(p[1] - yl) < Math.abs(pts[best][1] - yl)) best = i; }); cutU = best / (pts.length - 1);
-      gap = gapAt(t, T.hit, T.heal3); heal = healGlow(t, T.heal3); } }
-  g += ropeSvg(pts, cutU, gap, t);
-  if (heal > 0) g += sparkle(pts[Math.round(cutU * (pts.length - 1))], heal);
-  // scissors in his hand
-  if (t > T.scisUp && t < T.heal1 + 0.4) { const ang = t < T.snip1 ? 20 : 2; tool = scissors(boy.HR, ang, 0.42, -70); }
-  if (t > T.table && t < T.heal2 + 0.2) { const up = eo((t - T.axeUp) / 0.4), down = t > T.chop - 0.12 ? eo((t - T.chop + 0.12) / 0.12) : 0;
-    const rot = lerp(lerp(-160, -200, up), -128, down); const hd = [boy.HR[0] + Math.cos((rot + 90) * Math.PI / 180) * 190, boy.HR[1] + Math.sin((rot + 90) * Math.PI / 180) * 190]; tool = axe2(hd, boy.HR, 0.55); }
+  let pts, cutU = 0.5, gap = 0, fuse = -9, span = 0.07;
+  if (t >= T.table + 0.25 && t < T.pan0 + 0.3) { const tp = [TX - 40, TY - 3]; pts = sagPts(A, B, 0, [[lerp(A[0], tp[0], 0.6), TY + 26], tp, [tp[0] + 20, TY - 40]]);
+    cutU = 0.4; gap = gapAt(t, T.chop, T.crawl2, T.fuse2); fuse = T.fuse2; }
+  else { pts = sagPts(A, B, 36 + 24 * Math.sin(t * 1.3));
+    if (t < T.table) { cutU = 0.6; gap = gapAt(t, T.snip, T.crawl1, T.fuse1); fuse = T.fuse1; }
+    else { let best = 0; pts.forEach((p, i) => { if (Math.abs(p[1] - 1170) < Math.abs(pts[best][1] - 1170)) best = i; }); cutU = best / (pts.length - 1);
+      gap = gapAt(t, T.hit, T.crawl3, T.fuse3); fuse = T.fuse3; span = 0.12; } }
+  g += ropeSvg(pts, cutU, gap, t, LW + 0.6, span) + fuseFx(pts, cutU, t, fuse);
+  // tools
+  let tool = "";
+  if (t > T.scisUp && t < T.scisClose1 + 0.3) tool = scissors(boy.HR, t < T.snip ? 18 : 3, 0.42, -70);
+  if (axeState > 0 && t < T.axeClose1) { const rot2 = lerp(lerp(-150, -200, axeState), -122, chopDown) * Math.PI / 180;
+    const hd = [boy.HR[0] + Math.cos(rot2 + Math.PI / 2) * 190, boy.HR[1] + Math.sin(rot2 + Math.PI / 2) * 190]; tool = axe2(hd, boy.HR, 0.55); }
   // the car
-  if (t > T.car0 && t < T.hit + 1.2) { const ropeX = pts[Math.round(cutU * (pts.length - 1))][0];
-    const front = t < T.hit ? lerp(-260, ropeX, ei((t - T.car0) / (T.hit - T.car0)) * 0.35 + 0.65 * ((t - T.car0) / (T.hit - T.car0))) : ropeX + (t - T.hit) * 1500;
-    const cxp = front - 220 * 0.8; g += car(cxp, 1212, 0.8, t);
-    for (let i = 0; i < 4; i++) { const yy = 1100 + i * 28; g += '<path d="M ' + P([cxp - 230 - i * 40, yy]) + ' L ' + P([cxp - 330 - i * 70, yy]) + '" ' + st(2, GR) + '/>'; } }
-  g += girl.svg + boy.svg + tool;
-  // a slow pull-back at the end, while he sits
-  const z = lerp(1, 0.86, sm(T.sit1, DUR, t));
-  return '<g transform="translate(540,1250) scale(' + z.toFixed(4) + ') translate(-540,-1250)">' + g + '</g>'; }
+  let carSvg = "";
+  if (t > T.car0 && t < T.hit + 1.0) { const ropeX = pts[Math.round(cutU * (pts.length - 1))][0], u = (t - T.car0) / (T.hit - T.car0);
+    const front = t < T.hit ? lerp(-300, ropeX, u) : ropeX + (t - T.hit) * 1400, cxp = front - 224 * 0.8;
+    carSvg = car(cxp, 1212, 0.8, t); for (let i = 0; i < 4; i++) { const yy = 1100 + i * 28; carSvg += '<path d="M ' + P([cxp - 230 - i * 40, yy]) + ' L ' + P([cxp - 330 - i * 70, yy]) + '" ' + st(2, GR) + '/>'; }
+    if (t > T.hit && t < T.hit + 0.3) { const k = 1 - (t - T.hit) / 0.3, c = [ropeX, 1170]; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; carSvg += '<path d="M ' + P([c[0] + Math.cos(a) * 30, c[1] + Math.sin(a) * 30]) + ' L ' + P([c[0] + Math.cos(a) * (60 + 40 * (1 - k)), c[1] + Math.sin(a) * (60 + 40 * (1 - k))]) + '" ' + st(2.5) + ' opacity="' + f1(k) + '"/>'; } } }
+  g += carSvg + girl.svg + boy.svg + tool;
+  // camera: push in on the joint while it heals after the car, then back; a slow pull-back at the end
+  const cp = pts[Math.round(cutU * (pts.length - 1))];
+  const zin = t > T.hit ? eio((t - T.hit - 0.1) / 0.45) * (1 - eio((t - T.fuse3 - 0.45) / 0.5)) : 0;
+  const zEnd = lerp(1, 0.88, sm(T.lie1, DUR, t)), z = (1 + 0.9 * zin) * zEnd;
+  const fx = lerp(540, cp[0], zin), fy = lerp(1250, cp[1], zin), tx = lerp(540, 540, zin), ty = lerp(1250, 1000, zin);
+  return '<g transform="translate(' + f1(tx) + ',' + f1(ty) + ') scale(' + z.toFixed(4) + ') translate(' + f1(-fx) + ',' + f1(-fy) + ')">' + g + '</g>'; }
 
-// ---------- the close-ups: only the tool and the rope
-function closeScis(t) { const ang = t < T.snip1 ? lerp(26, 18, sm(T.scisClose0, T.snip1 - 0.1, t)) * (1 - sm(T.snip1 - 0.08, T.snip1, t)) + 0 : 4 + 10 * sm(T.snip1 + 0.1, T.snip1 + 0.5, t);
-  const pts = sagPts([-40, 1300], [1120, 700], 30); const gap = gapAt(t, T.snip1, 99) * 1.2;
-  let g = ropeSvg(pts, 0.5, gap, t, 9);
+// ---------- the close-ups: only the tool and the rope; the healing happens here, slowly
+function closeScis(t) {
+  const ang = t < T.snip ? lerp(28, 20, sm(T.scisClose0, T.snip - 0.12, t)) * (1 - sm(T.snip - 0.09, T.snip, t)) : 3 + 9 * sm(T.snip + 0.1, T.snip + 0.5, t);
+  const pts = sagPts([-40, 1320], [1120, 720], 30), gap = gapAt(t, T.snip, T.crawl1, T.fuse1);
+  let g = ropeSvg(pts, 0.5, gap, t, 10, 0.16, 2.2) + fuseFx(pts, 0.5, t, T.fuse1, 1.8);
   const c = pts[Math.round(0.5 * (pts.length - 1))];
-  g += scissors([c[0] + 0.42 * 200, c[1] + 0.91 * 200], ang, 2.2, -115);
-  if (t > T.snip1 && t < T.snip1 + 0.25) { const k = 1 - (t - T.snip1) / 0.25; for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; g += '<path d="M ' + P([c[0] + Math.cos(a) * 40, c[1] + Math.sin(a) * 40]) + ' L ' + P([c[0] + Math.cos(a) * (70 + 40 * (1 - k)), c[1] + Math.sin(a) * (70 + 40 * (1 - k))]) + '" ' + st(3) + ' opacity="' + f1(k) + '"/>'; } }
+  // the scissors stay, then slide away while the ends find each other
+  const away = eio((t - T.crawl1 + 0.1) / 0.5);
+  g += '<g opacity="' + f1(1 - away * 0.85) + '">' + scissors([c[0] + 84 + away * 160, c[1] + 182 + away * 260], ang, 2.2, -115) + '</g>';
+  if (t > T.snip && t < T.snip + 0.25) { const k = 1 - (t - T.snip) / 0.25; for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; g += '<path d="M ' + P([c[0] + Math.cos(a) * 40, c[1] + Math.sin(a) * 40]) + ' L ' + P([c[0] + Math.cos(a) * (70 + 40 * (1 - k)), c[1] + Math.sin(a) * (70 + 40 * (1 - k))]) + '" ' + st(3) + ' opacity="' + f1(k) + '"/>'; } }
   return g; }
 function closeAxe(t) { const ty = 1180; let g = '<path d="M 60,' + ty + ' L 1020,' + ty + ' M 60,' + (ty + 60) + ' L 1020,' + (ty + 60) + '" ' + st() + '/>';
   for (let i = 0; i < 5; i++) g += '<path d="M ' + (120 + i * 190) + ',' + (ty + 22 + (i % 2) * 14) + ' l 110,4" ' + st(2, GR) + '/>';
-  const pts = sagPts([-40, ty - 12], [1120, ty - 16], -6); const gap = gapAt(t, T.chop, 99) * 1.2;
-  g += ropeSvg(pts, 0.5, gap, t, 9);
-  const H = [1240, 330], L = 1010, aHit = Math.atan2(ty - 40 - H[1], 540 - H[0]);
-  const aRaise = aHit + 0.8, down = eo((t - (T.chop - 0.17)) / 0.17);
-  const ang = t < T.chop - 0.17 ? lerp(aRaise + 0.15, aRaise, sm(T.axeClose0, T.chop - 0.17, t)) : lerp(aRaise, aHit, down);
-  g += axe2([H[0] + Math.cos(ang) * L, H[1] + Math.sin(ang) * L], H, 1.7);
-  if (t > T.chop) { const k = clamp(1 - (t - T.chop) / 0.3, 0, 1); g += '<path d="M 520,' + (ty + 4) + ' L 505,' + (ty + 40) + ' L 530,' + (ty + 58) + '" ' + st(2.5) + '/>';
-    for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6; g += '<path d="M ' + P([540 + Math.cos(a) * 60, ty + Math.sin(a) * 40]) + ' L ' + P([540 + Math.cos(a) * (100 + 60 * (1 - k)), ty + Math.sin(a) * (70 + 40 * (1 - k))]) + '" ' + st(3) + ' opacity="' + f1(k) + '"/>'; } }
-  return g; }
+  const pts = sagPts([-40, ty - 12], [1120, ty - 16], -6), gap = gapAt(t, T.chop, T.crawl2, T.fuse2);
+  g += ropeSvg(pts, 0.5, gap, t, 10, 0.16, 2.2);
+  // the axe: swings down, bites the table, then is pulled out and away while the rope heals
+  const H = [1240, 330], L = 1010, aHit = Math.atan2(ty - 40 - H[1], 540 - H[0]), aRaise = aHit + 0.8;
+  const down = eo((t - (T.chop - 0.17)) / 0.17), out = eio((t - T.chop - 0.35) / 0.5);
+  const ang = t < T.chop - 0.17 ? lerp(aRaise + 0.15, aRaise, sm(T.axeClose0, T.chop - 0.17, t)) : lerp(aRaise, aHit, down) + out * 0.9;
+  g += '<g opacity="' + f1(1 - out * 0.8) + '">' + axe2([H[0] + Math.cos(ang) * L, H[1] + Math.sin(ang) * L], H, 1.7) + '</g>';
+  if (t > T.chop) { g += '<path d="M 520,' + (ty + 4) + ' L 505,' + (ty + 40) + ' L 530,' + (ty + 58) + '" ' + st(2.5) + '/>';
+    const k = clamp(1 - (t - T.chop) / 0.3, 0, 1); for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6; g += '<path d="M ' + P([540 + Math.cos(a) * 60, ty + Math.sin(a) * 40]) + ' L ' + P([540 + Math.cos(a) * (100 + 60 * (1 - k)), ty + Math.sin(a) * (70 + 40 * (1 - k))]) + '" ' + st(3) + ' opacity="' + f1(k) + '"/>'; } }
+  return g + fuseFx(pts, 0.5, t, T.fuse2, 1.8); }
 
 const st0 = { t: 0 };
 function draw() { const t = st0.t;
