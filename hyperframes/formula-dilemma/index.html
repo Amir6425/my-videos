@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" /><title>Dilemma</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>* { margin: 0; padding: 0; } html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+<canvas id="c" class="clip" data-start="0" data-duration="15" data-track-index="1"></canvas>
+</div>
+<script>
+const W = 1080, H = 1920, DUR = 15;
+const DPR = Math.max(1, window.devicePixelRatio || 1);
+const cv = document.getElementById("c"); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+const ctx = cv.getContext("2d");
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+const lerp = (a, b, u) => a + (b - a) * u;
+// --- background, painted once: black, a very faint galactic band, a few soft nebula glows
+const bg = document.createElement("canvas"); bg.width = cv.width; bg.height = cv.height;
+{ const g = bg.getContext("2d"); g.scale(DPR, DPR); g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  const blob = (x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(" + c + "," + a + ")"); gr.addColorStop(1, "rgba(" + c + ",0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  for (let k = 0; k <= 10; k++) { const u = k / 10; blob(lerp(-80, 1160, u), lerp(1500, 420, u) + Math.sin(u * 6) * 60, 260 + 90 * Math.sin(u * 9), k % 2 ? "70,60,140" : "40,70,130", 0.045); }
+  blob(260, 1350, 380, "120,50,120", 0.04); blob(860, 520, 300, "50,80,160", 0.04);
+  // the band's dust: very faint specks, static
+  for (let k = 0; k < 900; k++) { const u = rnd(), x = lerp(-80, 1160, u) + (rnd() - 0.5) * 380, y = lerp(1500, 420, u) + (rnd() - 0.5) * 380; g.fillStyle = "rgba(200,205,255," + (0.03 + rnd() * 0.06) + ")"; g.fillRect(x, y, 1, 1); }
+  const v = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.7)"); g.fillStyle = v; g.fillRect(0, 0, W, H); }
+// --- tiny twinkling stars: few, small, each with its own slow rhythm
+const STARS = [...Array(64)].map(() => ({ x: rnd() * W, y: rnd() * H, r: 0.45 + rnd() * rnd() * 1.3, a: 0.35 + rnd() * 0.55, w: 0.6 + rnd() * 2.2, p: rnd() * 6.28, warm: rnd() < 0.25 }));
+function stars(t) { for (const s of STARS) { const tw = 0.5 + 0.5 * Math.sin(t * s.w + s.p), a = s.a * (0.25 + 0.75 * tw * tw);
+  ctx.fillStyle = (s.warm ? "rgba(255,226,200," : "rgba(225,232,255,") + a.toFixed(3) + ")"; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+  if (s.r > 1.2 && tw > 0.85) { ctx.strokeStyle = "rgba(225,232,255," + (a * 0.35 * (tw - 0.85) / 0.15).toFixed(3) + ")"; ctx.lineWidth = 0.6; const L = s.r * 5; ctx.beginPath(); ctx.moveTo(s.x - L, s.y); ctx.lineTo(s.x + L, s.y); ctx.moveTo(s.x, s.y - L); ctx.lineTo(s.x, s.y + L); ctx.stroke(); } } }
+
+const N = 14, CELL = 64, OX = 540 - N * CELL / 2 + CELL / 2, OY = 470 + CELL / 2;
+const PAY = [[30, 0, 30], [50, 10, 14], [30, 9, 30]];
+const COL = [[240, 226, 204], [255, 74, 90], [108, 199, 255]];
+let s = 12345; const r2 = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+const NB = [...Array(N * N)].map((_, i) => { const x = i % N, y = (i / N) | 0, o = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) o.push(((y + dy + N) % N) * N + (x + dx + N) % N); return o; });
+const G = [[...Array(N * N)].map(() => { const r = r2(); return r < 0.12 ? 1 : r < 0.2 ? 2 : 0; })], SRC = [null];
+function step(g) { const sc = g.map((v, i) => NB[i].reduce((a, j) => a + PAY[v][g[j]], 0));
+  const src = g.map((v, i) => { let b = i, bs = sc[i]; for (const j of NB[i]) if (sc[j] > bs) { bs = sc[j]; b = j; } return b; }); return [src.map((b) => g[b]), src]; }
+for (let k = 0; k < 8; k++) { const [g, src] = step(G[k]); G.push(g); SRC.push(src); }
+// the lone betrayer, then its fate
+{ const g = G[G.length - 1].slice(); g[6 * N + 7] = 1; G.push(g); SRC.push(null); const [g2, src] = step(g); G.push(g2); SRC.push(src); }
+// generation start times: still, then a slow-fast-slow rhythm; the intruder late
+const TS = [0, 1.7, 2.7, 3.6, 4.5, 5.4, 6.3, 7.2, 8.1, 11.2, 12.6];
+const TR = 0.55; // seconds a change takes
+const col = (c, a) => "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a.toFixed(3) + ")";
+const mix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i] - v) * u));
+function draw(ctx, t) {
+  let k = 0; for (let g = 0; g < TS.length; g++) if (t >= TS[g]) k = g;
+  const u = k > 0 ? sm(0, TR, t - TS[k]) : 1, show = sm(0.1, 0.9, t);
+  const cur = G[k], prev = k > 0 ? G[k - 1] : G[0];
+  ctx.globalCompositeOperation = "lighter";
+  // conquest threads: a thin line from the neighbour that won the cell over
+  if (k > 0 && SRC[k] && u < 1) for (let i = 0; i < N * N; i++) if (cur[i] !== prev[i]) { const j = SRC[k][i];
+    const [x1, y1] = [OX + (j % N) * CELL, OY + ((j / N) | 0) * CELL], [x2, y2] = [OX + (i % N) * CELL, OY + ((i / N) | 0) * CELL];
+    if (Math.abs(x1 - x2) > CELL * 1.5 || Math.abs(y1 - y2) > CELL * 1.5) continue;
+    const a = Math.sin(u * Math.PI) * 0.55; ctx.strokeStyle = col(COL[cur[i]], a); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(lerp(x1, x2, Math.min(1, u * 1.6)), lerp(y1, y2, Math.min(1, u * 1.6))); ctx.stroke(); }
+  for (let i = 0; i < N * N; i++) { const x = OX + (i % N) * CELL, y = OY + ((i / N) | 0) * CELL;
+    const changed = cur[i] !== prev[i] && k > 0, uu = changed ? u : 1, c = changed ? mix(COL[prev[i]], COL[cur[i]], uu) : COL[cur[i]];
+    const pop = changed ? Math.sin(uu * Math.PI) * 0.35 : 0, intruder = (k === 9 || k === 10) && i === 6 * N + 7;
+    const breathe = 0.04 * Math.sin(t * 1.3 + i * 0.7);
+    const r = (14 + breathe * 14) * (1 + pop) * show;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4); g.addColorStop(0, col(c, 0.2 + (intruder && k === 9 ? 0.3 : 0))); g.addColorStop(1, col(c, 0)); ctx.fillStyle = g; ctx.fillRect(x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8);
+    ctx.fillStyle = col(c, cur[i] === 0 && !changed ? 0.55 : 0.85); ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, 6.2832); ctx.fill();
+    if (intruder && k === 9) { const pu = (t - TS[9]) % 1.0; ctx.strokeStyle = col(COL[1], 0.6 * (1 - pu)); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 14 + 40 * pu, 0, 6.2832); ctx.stroke(); } }
+  // population bar under the grid: cream | red | blue, sliding as the world changes
+  ctx.globalCompositeOperation = "source-over";
+  const cnt = (g) => [0, 1, 2].map((v) => g.filter((x) => x === v).length);
+  const c0 = cnt(prev), c1 = cnt(cur), fr = c0.map((v, i) => lerp(v, c1[i], u) / (N * N));
+  const bx = 240, bw = 600, by = OY + N * CELL + 40; let x = bx;
+  ctx.globalAlpha = show; for (let v = 0; v < 3; v++) { const w = bw * fr[v]; if (w > 0.5) { ctx.fillStyle = col(COL[v], 0.85); ctx.fillRect(x, by, Math.max(0, w - 2), 4); } x += w; } ctx.globalAlpha = 1;
+}
+
+function frame(t) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.drawImage(bg, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); stars(t); ctx.save(); draw(ctx, t); ctx.restore(); }
+window.__timelines = window.__timelines || {};
+const st = { t: 0 }; const tl = gsap.timeline({ paused: true });
+tl.to(st, { t: DUR, duration: DUR, ease: "none", onUpdate: () => frame(st.t) }, 0);
+window.__timelines["main"] = tl; frame(0);
+</script></body></html>
