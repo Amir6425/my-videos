@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fa"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" /><title>Butterfly</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="assets/js/three.min.js"></script>
+<style>
+@font-face { font-family: "IRANSans"; src: url('assets/fonts/IRANSans-Black.ttf') format('truetype'); font-weight: 900; }
+* { margin: 0; padding: 0; } html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.txt { position: absolute; left: 90px; right: 90px; top: 360px; direction: rtl; text-align: center; font-family: "IRANSans"; font-weight: 900; color: #f3f6ff; font-size: 58px; line-height: 1.6; text-shadow: 0 0 28px rgba(120,190,255,0.45), 0 2px 10px rgba(0,0,0,0.8); }
+.txt span { display: inline-block; opacity: 0; }
+#fade { position: absolute; inset: 0; background: #000; opacity: 1; }
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1080" data-height="1920">
+<canvas id="gl" class="clip" data-start="0" data-duration="16" data-track-index="1"></canvas>
+<div id="fade" class="clip" data-start="0" data-duration="16" data-track-index="2"></div>
+<div class="clip" data-start="0" data-duration="16" data-track-index="3">
+  <div class="txt" id="t1"></div>
+  <div class="txt" id="t2"></div>
+</div>
+</div>
+<script>
+// A blue morpho in the dark. The camera circles it once, comes back behind it and rises; a pistol fades in ahead,
+// fires, time slows, and the butterfly flies toward the bullet as the bullet comes to it.
+const W = 1080, H = 1920, DUR = 16;
+const T1 = ["در جهانی دیگر،", "|", "حتی", "اگر", "گلوله‌ای", "در", "تفنگ", "بودی…"];
+const T2 = ["باز", "هم", "به", "سمت", "من", "بیا"];
+const fill = (id, words) => { document.getElementById(id).innerHTML = words.map((w) => w === "|" ? "<br>" : "<span>" + w + "</span>").join(" "); };
+fill("t1", T1); fill("t2", T2);
+
+const DPR = Math.max(1, window.devicePixelRatio || 1);
+const canvas = document.getElementById("gl");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
+renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+scene.fog = new THREE.FogExp2(0x000000, 0.012);
+const camera = new THREE.PerspectiveCamera(38, W / H, 0.05, 400);
+
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+const lerp = (a, b, u) => a + (b - a) * u;
+const easeIO = (u) => { u = Math.min(1, Math.max(0, u)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+
+// ---------- light
+scene.add(new THREE.AmbientLight(0x223355, 0.35));
+const key = new THREE.PointLight(0x9fd4ff, 1.5, 14, 2); scene.add(key);
+const rim = new THREE.DirectionalLight(0x6688ff, 0.9); rim.position.set(-3, 4, -6); scene.add(rim);
+const fillL = new THREE.DirectionalLight(0xffe2cc, 0.35); fillL.position.set(4, 2, 5); scene.add(fillL);
+
+// ---------- radial sprite texture
+function glowTex(inner, outer) { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, inner); gr.addColorStop(0.25, inner.replace(/[\d.]+\)$/, "0.35)")); gr.addColorStop(1, outer);
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
+const sprite = (tex, s, op = 1) => { const m = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op }); const sp = new THREE.Sprite(m); sp.scale.set(s, s, 1); return sp; };
+
+// ---------- stars (few, tiny, twinkling in four groups) and dust near the butterfly
+const starGroups = [];
+for (let g = 0; g < 4; g++) { const n = 70, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, r = 90 + rnd() * 60, s = Math.sqrt(1 - u * u); pos.set([r * s * Math.cos(th), r * u, r * s * Math.sin(th)], i * 3); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ color: g % 2 ? 0xdfe6ff : 0xfff0e0, size: (1.1 + g * 0.35) * DPR, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false });
+  const p = new THREE.Points(geo, m); scene.add(p); starGroups.push(p); }
+// faint nebula far away
+const neb1 = sprite(glowTex("rgba(70,60,160,0.5)", "rgba(0,0,0,0)"), 120, 0.16); neb1.position.set(-40, 20, -110); scene.add(neb1);
+const neb2 = sprite(glowTex("rgba(30,90,170,0.5)", "rgba(0,0,0,0)"), 100, 0.12); neb2.position.set(50, -10, 90); scene.add(neb2);
+neb1.material.fog = false; neb2.material.fog = false;
+{ const n = 260, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) pos.set([(rnd() - 0.5) * 18, (rnd() - 0.5) * 10, (rnd() - 0.5) * 34 - 6], i * 3);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xaaccff, size: 0.025, transparent: true, opacity: 0.55, depthWrite: false }))); }
+
+// ---------- the butterfly (blue morpho), wings built from smooth outlines; the same outline paints the texture
+const FORE = [[0.03, 0.1], [0.3, 0.42], [0.62, 0.66], [0.92, 0.74], [1.03, 0.56], [0.98, 0.3], [0.86, 0.04], [0.52, -0.05], [0.18, -0.02]];
+const HIND = [[0.03, 0.0], [0.45, -0.03], [0.76, -0.14], [0.84, -0.36], [0.74, -0.6], [0.5, -0.74], [0.26, -0.66], [0.1, -0.4], [0.03, -0.18]];
+const Y0 = -0.85, YS = 1.7; // texture covers x 0..1.05, y −0.85..0.85
+function wingTex(pts, fore) { const S = 1024, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d");
+  const X = (x) => x / 1.05 * S, Yp = (y) => (1 - (y - Y0) / YS) * S;
+  const path = (k) => { g.beginPath(); const P = pts.map(([x, y]) => [X(x * k + (1 - k) * 0.3), Yp(y * k)]); const n = P.length;
+    g.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2); for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); };
+  g.fillStyle = "#000"; g.fillRect(0, 0, S, S);
+  g.save(); path(1); g.clip();
+  const gr = g.createRadialGradient(X(0.05), Yp(0), 10, X(0.05), Yp(0), S * 0.9);
+  gr.addColorStop(0, "#071d55"); gr.addColorStop(0.12, "#0d4fd0"); gr.addColorStop(0.45, "#1ea6ff"); gr.addColorStop(0.75, "#0f62e0"); gr.addColorStop(1, "#041a4c");
+  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  // shimmer streaks
+  g.globalCompositeOperation = "lighter"; for (let i = 0; i < 26; i++) { const a = (fore ? 0.15 : -1.1) + i * 0.035 * (fore ? 1 : 1); g.strokeStyle = "rgba(140,220,255,0.06)"; g.lineWidth = 18; g.beginPath(); g.moveTo(X(0.03), Yp(0)); g.lineTo(X(0.03) + Math.cos(a) * S, Yp(0) - Math.sin(a) * S); g.stroke(); }
+  g.globalCompositeOperation = "source-over";
+  // veins
+  g.strokeStyle = "rgba(5,20,60,0.55)"; g.lineWidth = 5;
+  for (let i = 0; i < 7; i++) { const a = fore ? 0.05 + i * 0.13 : -0.15 - i * 0.2; g.beginPath(); g.moveTo(X(0.03), Yp(0)); g.quadraticCurveTo(X(0.35) + Math.cos(a) * 80, Yp(0) - Math.sin(a) * 260, X(0.03) + Math.cos(a) * S * 0.95, Yp(0) - Math.sin(a) * S * 0.95); g.stroke(); }
+  // dark border band and white dots
+  path(1); g.strokeStyle = "#020610"; g.lineWidth = fore ? 70 : 56; g.stroke();
+  g.fillStyle = "rgba(240,248,255,0.9)";
+  const n = pts.length; for (let i = 1; i < n; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % n]; for (const u of [0.25, 0.75]) { const x = lerp(x0, x1, u), y = lerp(y0, y1, u); if (x < 0.25) continue;
+    const cx = X(0.3 + (x - 0.3) * 0.955), cy = Yp(y * 0.955); g.beginPath(); g.arc(cx, cy, 6, 0, 6.283); g.fill(); } }
+  g.restore();
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
+  t.repeat.set(1 / 1.05, 1 / YS); t.offset.set(0, -Y0 / YS); return t; }
+function wingGeo(pts) { const sh = new THREE.Shape(); const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const m0 = mid(pts[n - 1], pts[0]); sh.moveTo(m0[0], m0[1]); for (let i = 0; i < n; i++) { const a = pts[i], m = mid(a, pts[(i + 1) % n]); sh.quadraticCurveTo(a[0], a[1], m[0], m[1]); }
+  const geo = new THREE.ShapeGeometry(sh, 24); geo.rotateX(-Math.PI / 2); return geo; } // shape +y → forward (−z)
+const foreTex = wingTex(FORE, true), hindTex = wingTex(HIND, false);
+const wingMat = (tex) => new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide });
+const fly = new THREE.Group(); scene.add(fly);
+const body = new THREE.Group(); fly.add(body);
+{ const bm = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 0.6, metalness: 0.2 });
+  const thorax = new THREE.Mesh(new THREE.SphereGeometry(0.05, 24, 16), bm); thorax.scale.set(1, 1, 2.6); thorax.position.z = -0.05; body.add(thorax);
+  const abd = new THREE.Mesh(new THREE.SphereGeometry(0.034, 24, 16), bm); abd.scale.set(1, 1, 7); abd.position.z = 0.3; body.add(abd);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.042, 20, 14), bm); head.position.z = -0.19; body.add(head);
+  for (const s of [-1, 1]) { const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.02 * s, 0.03, -0.27), new THREE.Vector3(0.1 * s, 0.16, -0.5), new THREE.Vector3(0.2 * s, 0.22, -0.74));
+    body.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.006, 6), bm)); const knob = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), bm); knob.position.copy(curve.getPoint(1)); body.add(knob); } }
+const wings = [];
+for (const s of [1, -1]) { const g = new THREE.Group(); g.position.x = 0.03 * s; g.scale.x = s; fly.add(g);
+  const fw = new THREE.Mesh(wingGeo(FORE), wingMat(foreTex)); fw.position.z = -0.08; g.add(fw);
+  const hw = new THREE.Mesh(wingGeo(HIND), wingMat(hindTex)); hw.position.z = 0.0; hw.position.y = -0.004; g.add(hw);
+  wings.push({ g, s, fw, hw }); }
+fly.scale.setScalar(1.15);
+const flyGlow = sprite(glowTex("rgba(60,170,255,0.9)", "rgba(0,0,0,0)"), 5.5, 0.35); scene.add(flyGlow);
+
+// ---------- the pistol, built from simple solids; it faces the butterfly (+z), ahead and a little above
+const gun = new THREE.Group(); scene.add(gun);
+const GUN = new THREE.Vector3(0, 5.0, 1.0);
+{ // side profile of a pistol, extruded with a bevel: polymer frame + metal slide; u = rear→muzzle, v = up
+  const prof = (pts, depth, bev) => { const sh = new THREE.Shape(); pts.forEach(([u, v], i) => i ? sh.lineTo(u, v) : sh.moveTo(u, v)); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 4, curveSegments: 12 });
+    g.translate(-1.0, -0.05, -depth / 2); g.rotateY(Math.PI / 2); return g; };
+  const metal = new THREE.MeshStandardMaterial({ color: 0x30353d, roughness: 0.3, metalness: 0.9, emissive: 0x06080c });
+  const poly = new THREE.MeshStandardMaterial({ color: 0x0d0e11, roughness: 0.62, metalness: 0.25 });
+  const frame = [[0.02, 0.06], [2.02, 0.06], [2.02, -0.12], [1.3, -0.16], [0.95, -0.2], [0.86, -0.26], [0.66, -1.32], [0.6, -1.4], [0.08, -1.42], [0.02, -1.36], [0.18, -0.3], [0.0, -0.12]];
+  gun.add(new THREE.Mesh(prof(frame, 0.26, 0.03), poly));
+  const slide = [[0.0, 0.08], [2.3, 0.08], [2.3, 0.4], [2.22, 0.46], [0.1, 0.46], [0.0, 0.4]];
+  gun.add(new THREE.Mesh(prof(slide, 0.3, 0.025), metal));
+  for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.02), poly); r.position.set(0, 0.22, 0.86 - i * 0.06); gun.add(r); } // serrations
+  const sightF = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.08), metal); sightF.position.set(0, 0.47, -1.18); gun.add(sightF);
+  const sightR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.1), metal); sightR.position.set(0, 0.47, 0.93); gun.add(sightR);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 24), metal); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.2, -1.31); gun.add(barrel);
+  const bore = new THREE.Mesh(new THREE.CircleGeometry(0.045, 20), new THREE.MeshBasicMaterial({ color: 0x000000 })); bore.position.set(0, 0.2, -1.352); bore.rotation.y = Math.PI; gun.add(bore);
+  const guard = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.032, 10, 24, Math.PI), poly); guard.rotation.set(0, Math.PI / 2, Math.PI); guard.position.set(0, -0.14, -0.25); gun.add(guard);
+  const trig = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.05), metal); trig.position.set(0, -0.2, -0.2); trig.rotation.x = -0.3; gun.add(trig);
+}
+gun.scale.setScalar(0.72);
+gun.position.copy(GUN); gun.up.set(1, 0, 0); gun.lookAt(0, 0, 0); gun.rotateY(Math.PI); // muzzle (local −z) toward the butterfly
+const GUNQ = gun.quaternion.clone();
+const gunMats = []; gun.traverse((o) => { if (o.material) { o.material.transparent = true; gunMats.push(o.material); } });
+const gunLight = new THREE.PointLight(0x9ab8ff, 0, 10, 2); gunLight.position.copy(GUN).add(new THREE.Vector3(-1.2, 1.8, 2.2)); scene.add(gunLight);
+const MUZZLE = new THREE.Vector3(0, 0.2, -1.38).multiplyScalar(0.72).applyQuaternion(GUNQ).add(GUN);
+const DIR = MUZZLE.clone().negate().normalize(); // from the muzzle toward the butterfly
+const MEETP = MUZZLE.clone().multiplyScalar(0.17); // where they meet, on that line
+const UP_Y = new THREE.Vector3(0, 1, 0);
+const flash = sprite(glowTex("rgba(255,220,160,1)", "rgba(255,120,40,0)"), 3, 0); flash.position.copy(MUZZLE); scene.add(flash);
+const flashLight = new THREE.PointLight(0xffc080, 0, 16, 2); flashLight.position.copy(MUZZLE); scene.add(flashLight);
+
+// ---------- the bullet, a trail, and slow shock rings
+const bullet = new THREE.Group(); scene.add(bullet);
+{ const brass = new THREE.MeshStandardMaterial({ color: 0xc8874a, roughness: 0.25, metalness: 1, emissive: 0x2a1406 });
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), brass); tip.scale.set(1, 2.2, 1); tip.rotation.x = Math.PI / 2; tip.position.z = 0.06; bullet.add(tip);
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 24), brass); cyl.rotation.x = Math.PI / 2; cyl.position.z = -0.02; bullet.add(cyl); }
+const bLight = new THREE.PointLight(0xffb070, 0, 3, 2); bullet.add(bLight);
+const bGlow = sprite(glowTex("rgba(255,190,120,0.9)", "rgba(0,0,0,0)"), 0.9, 0); bullet.add(bGlow);
+const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.012, 1, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+trail.rotation.x = Math.PI / 2; scene.add(trail);
+const rings = [...Array(7)].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.008, 8, 64), new THREE.MeshBasicMaterial({ color: 0xcfe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(m); return m; });
+
+// ---------- story clock
+const T_SHOT = 8.6, T_END = 15.0;
+// wing phase: integrate the flap rate; it slows to a dream at the shot
+const rate = (t) => lerp(3.0, 0.42, sm(T_SHOT, T_SHOT + 0.6, t));
+const PH = []; { let p = 0; for (let i = 0; i <= DUR * 120; i++) { PH.push(p); p += rate(i / 120) / 120 * Math.PI * 2; } }
+const phase = (t) => PH[Math.max(0, Math.min(PH.length - 1, Math.round(t * 120)))];
+// butterfly path: hovers, then after the shot flies up the line toward the gun, to meet the bullet
+const flyU = (t) => easeIO((t - 9.6) / (T_END - 9.6));
+const flyPos = (t) => MEETP.clone().multiplyScalar(0.88 * flyU(t));
+// bullet: progress along the line from the muzzle (0) to the meeting point (1): a crack of speed, then slow motion
+function bulletP(t) { if (t < T_SHOT) return 0; const u1 = Math.min(1, (t - T_SHOT) / 0.35); if (t < T_SHOT + 0.35) return 0.4 * (1 - Math.pow(1 - u1, 2));
+  const u = Math.min(1, (t - T_SHOT - 0.35) / (T_END - T_SHOT - 0.35)); return lerp(0.4, 0.875, 1 - Math.pow(1 - u, 1.25)); }
+const bulletAt = (p) => MUZZLE.clone().lerp(MEETP, p);
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function cameraAt(t, fp) {
+  // 1) orbit once around the butterfly from above-ish (0.4 → 6.4), ending exactly behind it
+  const ua = easeIO((t - 0.4) / 6.0), a = lerp(-0.5, Math.PI * 2, ua);
+  const orbitPos = v3(Math.sin(a) * 5.2, 2.3 + 0.6 * Math.sin(ua * Math.PI), Math.cos(a) * 5.2);
+  const orbitLook = v3(0, 0.1, 0);
+  // 2) behind it, rising a little; the look tips up so the gun appears at the top of the frame
+  const ur = easeIO((t - 6.4) / 1.8);
+  const backPos = v3(0, 0.4, 13), backLook = v3(0, 2.5, 0.6);
+  // 3) slow motion: drift in close, beside the line, keeping the butterfly and the bullet in frame
+  const uc = easeIO((t - (T_SHOT + 0.4)) / (T_END - T_SHOT - 0.2));
+  const closePos = fp.clone().add(v3(0.5, -0.9, 5.2)), closeLook = fp.clone().lerp(MUZZLE, 0.16);
+  let pos = orbitPos.clone().lerp(backPos, ur), look = orbitLook.clone().lerp(backLook, ur);
+  pos.lerp(closePos, uc); look.lerp(closeLook, uc);
+  return [pos, look]; }
+
+const st = { t: 0 };
+function render() { const t = st.t;
+  // stars twinkle
+  starGroups.forEach((p, g) => { p.material.opacity = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * (0.9 + g * 0.55) + g * 1.7)); });
+  // butterfly
+  const fp = flyPos(t), slow = sm(T_SHOT, T_SHOT + 0.6, t);
+  const ph = phase(t), flap = 0.5 + 0.5 * Math.sin(ph);
+  fly.position.copy(fp).add(v3(0, 0.06 * Math.sin(ph) * (1 - slow * 0.6) + 0.05 * Math.sin(t * 0.7), 0));
+  fly.rotation.set(-0.08 + 0.05 * Math.sin(ph + 0.6) + 1.15 * sm(9.2, 11, t), 0, 0.04 * Math.sin(t * 0.5));
+  for (const w of wings) { const ang = lerp(-0.25, 1.05, flap); w.g.rotation.z = ang * w.s; w.hw.rotation.z = 0; w.g.rotation.x = 0.05 * Math.sin(ph + 1.2); }
+  flyGlow.position.copy(fly.position); flyGlow.material.opacity = 0.28 + 0.1 * flap;
+  key.position.copy(fp).add(v3(1.2, 1.5, 1.8));
+  // gun fades in out of the dark, recoils at the shot
+  const gIn = sm(6.9, 8.0, t); gunMats.forEach((m) => { m.opacity = gIn; }); gun.visible = gIn > 0.001;
+  gunLight.intensity = 1.6 * gIn;
+  const rec = t > T_SHOT ? Math.exp(-(t - T_SHOT) * 10) * Math.min(1, (t - T_SHOT) * 40) : 0;
+  gun.position.copy(GUN).addScaledVector(DIR, -rec * 0.35); gun.quaternion.copy(GUNQ); gun.rotateX(rec * 0.25);
+  const fl = t > T_SHOT ? Math.exp(-(t - T_SHOT) * 14) : 0; flash.material.opacity = fl; flash.scale.setScalar(2 + 3 * fl); flashLight.intensity = 12 * fl;
+  // bullet
+  const bp = bulletP(t), shot = t >= T_SHOT, bpos = bulletAt(bp);
+  bullet.visible = shot; bullet.position.copy(bpos); bullet.quaternion.setFromUnitVectors(v3(0, 0, 1), DIR); bullet.rotateZ(t * 6);
+  bLight.intensity = shot ? 1.4 : 0; bGlow.material.opacity = shot ? 0.55 : 0;
+  const tlen = Math.max(0.001, Math.min(1.6, bpos.distanceTo(MUZZLE)));
+  trail.scale.set(1, tlen, 1); trail.quaternion.setFromUnitVectors(UP_Y, DIR); trail.position.copy(bpos).addScaledVector(DIR, -tlen / 2);
+  trail.material.opacity = shot ? 0.16 * sm(T_SHOT, T_SHOT + 0.2, t) : 0;
+  rings.forEach((r, i) => { const born = T_SHOT + 0.35 + i * 0.85, age = t - born; if (age < 0 || !shot) { r.material.opacity = 0; return; }
+    const u = Math.min(1, age / 2.4); r.position.copy(bulletAt(bulletP(born))); r.quaternion.setFromUnitVectors(v3(0, 0, 1), DIR); r.scale.setScalar(0.06 + 0.32 * u); r.material.opacity = 0.3 * (1 - u); });
+  // camera
+  const [pos, look] = cameraAt(t, fp); camera.position.copy(pos); camera.lookAt(look);
+  camera.fov = lerp(38, 34, sm(T_SHOT + 0.5, T_END, t)); camera.updateProjectionMatrix();
+  renderer.render(scene, camera); }
+
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+tl.to(st, { t: DUR, duration: DUR, ease: "none", onUpdate: render }, 0);
+tl.fromTo("#fade", { opacity: 1 }, { opacity: 0, duration: 1.4, ease: "sine.out" }, 0);
+tl.to("#fade", { opacity: 1, duration: 0.9, ease: "sine.in" }, 15.1);
+// text 1 during the orbit, word by word; text 2 in slow motion
+tl.fromTo("#t1 span", { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, stagger: 0.28, ease: "sine.out" }, 1.6);
+tl.to("#t1 span", { opacity: 0, filter: "blur(8px)", duration: 0.6, ease: "sine.in" }, 6.6);
+tl.fromTo("#t2 span", { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, stagger: 0.38, ease: "sine.out" }, 11.6);
+window.__timelines["main"] = tl;
+render();
+</script>
+</body></html>
