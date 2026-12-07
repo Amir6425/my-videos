@@ -24,7 +24,7 @@
 // «نشد که از دلم جدا کنم تورو» in the «رفرنس متن» style: pure black, thin white line art; only the rope is red.
 // A boy (bottom) and a girl walking away (top) are tied by one rope. He tries to cut it three times —
 // scissors, an axe on a table, a car on a road. Each time it snaps, the two ends slowly find each other and fuse again.
-// Then he gives up and sits down on the ground beside the road.
+// Then he gives up and just stands there, head bowed.
 const DUR = 15.75, WH = "#f2f2f2", GR = "#8a8a8a", RED = "#ff3b3b", LW = 3.4;
 const st = (w = LW, c = WH) => 'stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" fill="none"';
 const stF = (w = LW, c = WH) => 'stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" fill="#000"';
@@ -161,8 +161,8 @@ function wide(t) {
     if (t > T.axeClose1 + 0.25) { const u = eio((t - T.axeClose1 - 0.25) / 0.35); handR = [lerp(120, 60, u), lerp(-150, -86, u)]; } }
   // giving up: he sinks down and sits on the ground, arms on his knees, head bowed; still holding the rope
   let sit = 0, slump = 0;
-  if (t > T.sit0) { sit = eio((t - T.sit0) / (T.sit1 - T.sit0)); headDown = eio((t - T.sit0 - 0.3) / 0.9); slump = eio((t - T.sit1 + 0.1) / 1.2);
-    handL = [lerp(-60, -86, sit), lerp(-86, -8, sit)]; handR = [lerp(60, 90, sit), lerp(-86, -8, sit)]; }
+  if (t > T.sit0) { sit = 0; headDown = eio((t - T.sit0 - 0.3) / 0.9); slump = eio((t - T.sit1 + 0.1) / 1.2);
+    handL = [-56, -80]; handR = [56, -80]; }
   const boy = person(bx - cx, by, s, { walk, amp, rot, kneel, sit, slump, headDown, handL, handR, t });
   // the table (axe attempt)
   const tIn = sm(T.table, T.table + 0.3, t) * (1 - sm(T.pan0, T.pan0 + 0.3, t)), TX = 800 - cx, TY = 1470;
