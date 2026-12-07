@@ -24,7 +24,7 @@
 // «نشد که از دلم جدا کنم تورو» in the «رفرنس متن» style: pure black, thin white line art; only the rope is red.
 // A boy (bottom) and a girl walking away (top) are tied by one rope. He tries to cut it three times —
 // scissors, an axe on a table, a car on a road. Each time it snaps, the two ends slowly find each other and fuse again.
-// Then he lies down on the ground beside the road.
+// Then he gives up and sits down on the ground beside the road.
 const DUR = 15.75, WH = "#f2f2f2", GR = "#8a8a8a", RED = "#ff3b3b", LW = 3.4;
 const st = (w = LW, c = WH) => 'stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" fill="none"';
 const stF = (w = LW, c = WH) => 'stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" fill="#000"';
@@ -39,9 +39,9 @@ const P = (p) => f1(p[0]) + "," + f1(p[1]);
 // ---------- timing (song: 1.25 «نشد که از دلم», 3.15 «جدا کنم تورو», 4.95 «نشد، نشد گلم», 8.35 «برو، برو، برو»)
 const T = {
   scisUp: 0.85, scisClose0: 1.95, snip: 3.15, crawl1: 3.5, fuse1: 4.3, scisClose1: 4.9,
-  table: 4.9, axeUp: 5.15, axeClose0: 5.5, chop: 5.85, crawl2: 6.2, fuse2: 6.95, axeClose1: 7.45,
-  pan0: 7.45, pan1: 8.05, car0: 7.95, hit: 8.42, crawl3: 8.8, fuse3: 9.5,
-  lie0: 10.0, lie1: 10.95, fade0: 15.0,
+  table: 4.9, axeUp: 5.2, axeClose0: 5.85, chop: 6.55, crawl2: 7.05, fuse2: 7.9, axeClose1: 8.45,
+  pan0: 8.45, pan1: 9.25, car0: 8.95, hit: 9.6, crawl3: 9.95, fuse3: 10.6,
+  sit0: 10.85, sit1: 11.65, fade0: 15.0,
 };
 // how far the rope is parted: snaps fast, hangs apart, then the ends crawl back and fuse
 const gapAt = (t, snap, c0, fuse) => t < snap ? 0 : t < c0 ? eo((t - snap) / 0.14) * (1 + 0.06 * Math.sin((t - snap) * 9)) : t < fuse ? 1 - eio((t - c0) / (fuse - c0)) : 0;
@@ -51,18 +51,19 @@ function arm2(S, Tg, L1, L2, bend) { let dx = Tg[0] - S[0], dy = Tg[1] - S[1], d
   if (d > mx) { dx *= mx / d; dy *= mx / d; d = mx; } const a = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)), th = Math.atan2(dy, dx);
   return [[S[0] + L1 * Math.cos(th + bend * a), S[1] + L1 * Math.sin(th + bend * a)], [S[0] + dx, S[1] + dy]]; }
 function person(x, y, s, o = {}) {
-  const girl = !!o.girl, walk = o.walk || 0, amp = o.amp || 0, t = o.t || 0, rot = (o.rot || 0) * Math.PI / 180, kneel = o.kneel || 0;
+  const girl = !!o.girl, walk = o.walk || 0, amp = o.amp || 0, t = o.t || 0, rot = (o.rot || 0) * Math.PI / 180, kneel = o.kneel || 0, sit = o.sit || 0;
   const breathe = Math.sin(t * 2.2) * 1.6, bob = Math.abs(Math.sin(walk)) * 5 * amp, sway = Math.sin(walk) * 4 * amp;
   // local → screen (local origin = feet centre, y up negative); rotation about a pivot at hip height on the ground
   const pivY = -6, cr = Math.cos(rot), sr = Math.sin(rot);
   const L = (lx, ly) => { const px = lx, py = ly - pivY; const rx = px * cr - py * sr, ry = px * sr + py * cr; return [x + rx * s, y + (ry + pivY) * s]; };
   const LP = (lx, ly) => P(L(lx, ly));
-  const hipY = -94 + bob + kneel * 46, shY = -192 + bob + breathe * 0.3 + kneel * 50, headY = -248 + bob + breathe * 0.4 + kneel * 52 + (o.headDown || 0) * 8;
+  const hipY = lerp(-94 + bob + kneel * 46, -10, sit), shY = lerp(-192 + bob + breathe * 0.3 + kneel * 50, -100 + breathe * 0.5, sit) + sit * 8 * (o.slump || 0);
+  const headY = lerp(-248 + bob + breathe * 0.4 + kneel * 52, -154 + breathe * 0.6, sit) + (o.headDown || 0) * 22;
   let g = "";
   // legs: hip → knee → foot, feet lift in turn while walking; kneeling folds them
   for (const sg of [-1, 1]) { const ph = Math.sin(walk + (sg > 0 ? 0 : Math.PI)), lift = Math.max(0, ph) * 16 * amp;
     const hx = sg * 17 + sway, fx = sg * 21 + sway * 0.3, fy = -lift, kx = sg * (21 + 4 * amp * Math.max(0, ph)) + sway * 0.6, ky = lerp(hipY, fy, 0.5) - lift * 0.4;
-    const kx2 = lerp(kx, sg * 40, kneel), ky2 = lerp(ky, -10, kneel), fx2 = lerp(fx, sg * 30, kneel), fy2 = lerp(fy, 0, kneel);
+    const kx2 = lerp(lerp(kx, sg * 40, kneel), sg * 74, sit), ky2 = lerp(lerp(ky, -10, kneel), -44, sit), fx2 = lerp(lerp(fx, sg * 30, kneel), sg * 70, sit), fy2 = lerp(lerp(fy, 0, kneel), 0, sit);
     g += '<path d="M ' + LP(hx, hipY) + ' L ' + LP(kx2, ky2) + ' L ' + LP(fx2, fy2) + '" ' + st() + '/>';
     g += '<path d="M ' + LP(fx2 - sg * 4 - 8, fy2 + 2) + ' Q ' + LP(fx2, fy2 - 10) + ' ' + LP(fx2 + 9, fy2 + 2) + ' Z" ' + stF(2.6) + '/>'; } // shoes
   // torso
@@ -155,15 +156,14 @@ function wide(t) {
   let handL = [-60, -86], handR = [60, -86];
   if (t > T.scisUp && t < T.scisClose1 + 0.3) { const u = eio((t - T.scisUp) / 0.6) * (1 - eio((t - T.scisClose1) / 0.3)); handR = [lerp(60, 26, u), lerp(-86, -190, u)]; }
   let axeState = 0, chopDown = 0;
-  if (t > T.table + 0.1 && t < T.axeClose1 + 0.6) { axeState = eio((t - T.axeUp) / 0.35); chopDown = t > T.axeClose1 ? 1 : 0;
+  if (t > T.table + 0.1 && t < T.axeClose1 + 0.6) { axeState = eio((t - T.axeUp) / 0.55); chopDown = t > T.axeClose1 ? 1 : 0;
     handR = [lerp(60, lerp(36, 120, chopDown), axeState), lerp(-86, lerp(-320, -150, chopDown), axeState)];
     if (t > T.axeClose1 + 0.25) { const u = eio((t - T.axeClose1 - 0.25) / 0.35); handR = [lerp(120, 60, u), lerp(-150, -86, u)]; } }
-  // lying down: kneel, then tip over onto his side, arm reaching up toward her
-  let liePos = 0;
-  if (t > T.lie0) { kneel = eio((t - T.lie0) / 0.4) * (1 - eio((t - T.lie0 - 0.45) / 0.45)); liePos = eio((t - T.lie0 - 0.35) / 0.6); rot = 90 * liePos; headDown = kneel;
-    handL = [lerp(-60, -150, liePos), lerp(-86, -150, liePos)]; handR = [lerp(60, 20, liePos), lerp(-86, -60, liePos)]; }
-  const bsx = bx - cx - 120 * liePos, bsy = by - 40 * liePos;
-  const boy = person(bsx, bsy, s, { walk, amp, rot, kneel, headDown, handL, handR, t });
+  // giving up: he sinks down and sits on the ground, arms on his knees, head bowed; still holding the rope
+  let sit = 0, slump = 0;
+  if (t > T.sit0) { sit = eio((t - T.sit0) / (T.sit1 - T.sit0)); headDown = eio((t - T.sit0 - 0.3) / 0.9); slump = eio((t - T.sit1 + 0.1) / 1.2);
+    handL = [lerp(-60, -86, sit), lerp(-86, -8, sit)]; handR = [lerp(60, 90, sit), lerp(-86, -8, sit)]; }
+  const boy = person(bx - cx, by, s, { walk, amp, rot, kneel, sit, slump, headDown, handL, handR, t });
   // the table (axe attempt)
   const tIn = sm(T.table, T.table + 0.3, t) * (1 - sm(T.pan0, T.pan0 + 0.3, t)), TX = 800 - cx, TY = 1470;
   if (tIn > 0) g += '<g opacity="' + f1(tIn) + '">' + table(TX, TY, 300) + '</g>';
@@ -187,15 +187,15 @@ function wide(t) {
     const hd = [boy.HR[0] + Math.cos(rot2 + Math.PI / 2) * 190, boy.HR[1] + Math.sin(rot2 + Math.PI / 2) * 190]; tool = axe2(hd, boy.HR, 0.55); }
   // the car
   let carSvg = "";
-  if (t > T.car0 && t < T.hit + 1.0) { const ropeX = pts[Math.round(cutU * (pts.length - 1))][0], u = (t - T.car0) / (T.hit - T.car0);
-    const front = t < T.hit ? lerp(-300, ropeX, u) : ropeX + (t - T.hit) * 1400, cxp = front - 224 * 0.8;
+  if (t > T.car0 && t < T.hit + 1.4) { const ropeX = pts[Math.round(cutU * (pts.length - 1))][0], u = (t - T.car0) / (T.hit - T.car0);
+    const front = t < T.hit ? lerp(-300, ropeX, u) : ropeX + (t - T.hit) * 950, cxp = front - 224 * 0.8;
     carSvg = car(cxp, 1212, 0.8, t); for (let i = 0; i < 4; i++) { const yy = 1100 + i * 28; carSvg += '<path d="M ' + P([cxp - 230 - i * 40, yy]) + ' L ' + P([cxp - 330 - i * 70, yy]) + '" ' + st(2, GR) + '/>'; }
     if (t > T.hit && t < T.hit + 0.3) { const k = 1 - (t - T.hit) / 0.3, c = [ropeX, 1170]; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; carSvg += '<path d="M ' + P([c[0] + Math.cos(a) * 30, c[1] + Math.sin(a) * 30]) + ' L ' + P([c[0] + Math.cos(a) * (60 + 40 * (1 - k)), c[1] + Math.sin(a) * (60 + 40 * (1 - k))]) + '" ' + st(2.5) + ' opacity="' + f1(k) + '"/>'; } } }
   g += carSvg + girl.svg + boy.svg + tool;
   // camera: push in on the joint while it heals after the car, then back; a slow pull-back at the end
   const cp = pts[Math.round(cutU * (pts.length - 1))];
-  const zin = t > T.hit ? eio((t - T.hit - 0.1) / 0.45) * (1 - eio((t - T.fuse3 - 0.45) / 0.5)) : 0;
-  const zEnd = lerp(1, 0.88, sm(T.lie1, DUR, t)), z = (1 + 0.9 * zin) * zEnd;
+  const zin = t > T.hit ? eio((t - T.hit - 0.1) / 0.45) * (1 - eio((t - T.fuse3 - 0.25) / 0.5)) : 0;
+  const zEnd = lerp(1, 0.88, sm(T.sit1, DUR, t)), z = (1 + 0.9 * zin) * zEnd;
   const fx = lerp(540, cp[0], zin), fy = lerp(1250, cp[1], zin), tx = lerp(540, 540, zin), ty = lerp(1250, 1000, zin);
   return '<g transform="translate(' + f1(tx) + ',' + f1(ty) + ') scale(' + z.toFixed(4) + ') translate(' + f1(-fx) + ',' + f1(-fy) + ')">' + g + '</g>'; }
 
@@ -216,11 +216,11 @@ function closeAxe(t) { const ty = 1180; let g = '<path d="M 60,' + ty + ' L 1020
   g += ropeSvg(pts, 0.5, gap, t, 10, 0.16, 2.2);
   // the axe: swings down, bites the table, then is pulled out and away while the rope heals
   const H = [1240, 330], L = 1010, aHit = Math.atan2(ty - 40 - H[1], 540 - H[0]), aRaise = aHit + 0.8;
-  const down = eo((t - (T.chop - 0.17)) / 0.17), out = eio((t - T.chop - 0.35) / 0.5);
+  const down = eo((t - (T.chop - 0.17)) / 0.17), out = eio((t - T.chop - 0.45) / 0.7);
   const ang = t < T.chop - 0.17 ? lerp(aRaise + 0.15, aRaise, sm(T.axeClose0, T.chop - 0.17, t)) : lerp(aRaise, aHit, down) + out * 0.9;
   g += '<g opacity="' + f1(1 - out * 0.8) + '">' + axe2([H[0] + Math.cos(ang) * L, H[1] + Math.sin(ang) * L], H, 1.7) + '</g>';
   if (t > T.chop) { g += '<path d="M 520,' + (ty + 4) + ' L 505,' + (ty + 40) + ' L 530,' + (ty + 58) + '" ' + st(2.5) + '/>';
-    const k = clamp(1 - (t - T.chop) / 0.3, 0, 1); for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6; g += '<path d="M ' + P([540 + Math.cos(a) * 60, ty + Math.sin(a) * 40]) + ' L ' + P([540 + Math.cos(a) * (100 + 60 * (1 - k)), ty + Math.sin(a) * (70 + 40 * (1 - k))]) + '" ' + st(3) + ' opacity="' + f1(k) + '"/>'; } }
+    const k = clamp(1 - (t - T.chop) / 0.4, 0, 1); for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6; g += '<path d="M ' + P([540 + Math.cos(a) * 60, ty + Math.sin(a) * 40]) + ' L ' + P([540 + Math.cos(a) * (100 + 60 * (1 - k)), ty + Math.sin(a) * (70 + 40 * (1 - k))]) + '" ' + st(3) + ' opacity="' + f1(k) + '"/>'; } }
   return g + fuseFx(pts, 0.5, t, T.fuse2, 1.8); }
 
 const st0 = { t: 0 };
