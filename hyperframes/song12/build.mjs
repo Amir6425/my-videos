@@ -3,7 +3,7 @@
 // so |r₁ − r₂| = √(4a²sin²t + 4h²) ≥ 2h > 0 — they never meet.
 import fs from "node:fs";
 const W = 1080, H = 1920, DUR = 15.75;
-const ME = "#ffc96b", YOU = "#ff7a9c";
+const ME = "#6cc7ff", YOU = "#ff7a9c";
 const CARDS = [
   [["نشد که از دلم"], 1.25, 3.05],
   [["جدا کنم تورو"], 3.15, 4.85],
@@ -32,7 +32,7 @@ const html = `<!doctype html><html lang="fa"><head><meta charset="UTF-8" /><meta
   <radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient></defs>
   <rect width="${W}" height="${H}" fill="url(#bgG)"/><circle cx="540" cy="980" r="620" fill="url(#neb)"/><circle cx="880" cy="560" r="320" fill="url(#neb2)"/>${stars}
   <g id="planes"></g><g id="curves"></g><g id="kisses"></g>
-  <circle id="hMe" r="11" fill="#fff4dc" stroke="${ME}" stroke-width="4" filter="url(#gl2)"/><circle id="hYou" r="11" fill="#ffe2ea" stroke="${YOU}" stroke-width="4" filter="url(#gl2)"/>
+  <circle id="hMe" r="11" fill="#e6f6ff" stroke="${ME}" stroke-width="4" filter="url(#gl2)"/><circle id="hYou" r="11" fill="#ffe2ea" stroke="${YOU}" stroke-width="4" filter="url(#gl2)"/>
   <text id="tMe" font-family="IRANSans" font-weight="900" font-size="40" fill="${ME}">من</text><text id="tYou" font-family="IRANSans" font-weight="900" font-size="40" fill="${YOU}">تو</text>
   <text id="dist" x="540" y="1268" class="fx" font-size="34" fill="#c9b8a4" text-anchor="middle" direction="ltr">d = 0.0 h</text>
   <text x="540" y="1330" class="fx" font-size="36" fill="#f0e2cc" text-anchor="middle" direction="ltr">r₁(t) = (t, a sin t, +h)   r₂(t) = (t, −a sin t, −h)</text>
@@ -84,8 +84,10 @@ function draw() { const t = Math.max(0.02, st.t), xh = 40 + t * V, xc = xh, x0 =
 }
 tl.to(st, { t: ${DUR}, duration: ${DUR}, ease: "none", onUpdate: draw }, 0);
 // the turn: from the flat front view to above and to the side — they were never in the same plane
-tl.to(cam, { phi: 0.9, yaw: 0.34, zoom: 0.95, duration: 2.4, ease: "power2.inOut", onUpdate: draw }, 11.6);
-tl.to("#fm", { attr: { fill: "${YOU}" }, duration: 0.5 }, 12.6);
+tl.to(cam, { phi: 0.9, yaw: 0.34, zoom: 0.95, duration: 1.8, ease: "power2.inOut", onUpdate: draw }, 3.15);
+// then the camera keeps drifting round them, slowly, so the two planes stay readable
+tl.to(cam, { yaw: -0.3, phi: 0.75, duration: 5.5, ease: "sine.inOut", onUpdate: draw }, 5.2); tl.to(cam, { yaw: 0.25, phi: 0.95, duration: 5.0, ease: "sine.inOut", onUpdate: draw }, 10.7);
+tl.to("#fm", { attr: { fill: "${YOU}" }, duration: 0.5 }, 4.2);
 CARDS.forEach(([, a, b], i) => { tl.fromTo("#ly" + i, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.3 }, a); tl.to("#ly" + i, { opacity: 0, duration: 0.2 }, b - 0.2); });
 window.__timelines["main"] = tl;
 </script></body></html>`;
