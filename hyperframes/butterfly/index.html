@@ -14,19 +14,12 @@
 <div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1080" data-height="1920">
 <canvas id="gl" class="clip" data-start="0" data-duration="16" data-track-index="1"></canvas>
 <div id="fade" class="clip" data-start="0" data-duration="16" data-track-index="2"></div>
-<div class="clip" data-start="0" data-duration="16" data-track-index="3">
-  <div class="txt" id="t1"></div>
-  <div class="txt" id="t2"></div>
-</div>
 </div>
 <script>
-// A blue morpho in the dark. The camera circles it once, comes back behind it and rises; a pistol fades in ahead,
-// fires, time slows, and the butterfly flies toward the bullet as the bullet comes to it.
+// A blue morpho in the dark. The camera circles it once and settles behind it; a bullet appears far ahead,
+// time slows, the camera eases back, and the butterfly and the bullet move toward each other. (No text: added later.)
 const W = 1080, H = 1920, DUR = 16;
-const T1 = ["در جهانی دیگر،", "|", "حتی", "اگر", "گلوله‌ای", "در", "تفنگ", "بودی…"];
-const T2 = ["باز", "هم", "به", "سمت", "من", "بیا"];
-const fill = (id, words) => { document.getElementById(id).innerHTML = words.map((w) => w === "|" ? "<br>" : "<span>" + w + "</span>").join(" "); };
-fill("t1", T1); fill("t2", T2);
+
 
 const DPR = Math.max(1, window.devicePixelRatio || 1);
 const canvas = document.getElementById("gl");
@@ -117,109 +110,86 @@ for (const s of [1, -1]) { const g = new THREE.Group(); g.position.x = 0.03 * s;
 fly.scale.setScalar(1.15);
 const flyGlow = sprite(glowTex("rgba(60,170,255,0.9)", "rgba(0,0,0,0)"), 5.5, 0.35); scene.add(flyGlow);
 
-// ---------- the pistol, built from simple solids; it faces the butterfly (+z), ahead and a little above
-const gun = new THREE.Group(); scene.add(gun);
-const GUN = new THREE.Vector3(0, 5.0, 1.0);
-{ // side profile of a pistol, extruded with a bevel: polymer frame + metal slide; u = rear→muzzle, v = up
-  const prof = (pts, depth, bev) => { const sh = new THREE.Shape(); pts.forEach(([u, v], i) => i ? sh.lineTo(u, v) : sh.moveTo(u, v)); sh.closePath();
-    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 4, curveSegments: 12 });
-    g.translate(-1.0, -0.05, -depth / 2); g.rotateY(Math.PI / 2); return g; };
-  const metal = new THREE.MeshStandardMaterial({ color: 0x30353d, roughness: 0.3, metalness: 0.9, emissive: 0x06080c });
-  const poly = new THREE.MeshStandardMaterial({ color: 0x0d0e11, roughness: 0.62, metalness: 0.25 });
-  const frame = [[0.02, 0.06], [2.02, 0.06], [2.02, -0.12], [1.3, -0.16], [0.95, -0.2], [0.86, -0.26], [0.66, -1.32], [0.6, -1.4], [0.08, -1.42], [0.02, -1.36], [0.18, -0.3], [0.0, -0.12]];
-  gun.add(new THREE.Mesh(prof(frame, 0.26, 0.03), poly));
-  const slide = [[0.0, 0.08], [2.3, 0.08], [2.3, 0.4], [2.22, 0.46], [0.1, 0.46], [0.0, 0.4]];
-  gun.add(new THREE.Mesh(prof(slide, 0.3, 0.025), metal));
-  for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.02), poly); r.position.set(0, 0.22, 0.86 - i * 0.06); gun.add(r); } // serrations
-  const sightF = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.08), metal); sightF.position.set(0, 0.47, -1.18); gun.add(sightF);
-  const sightR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.1), metal); sightR.position.set(0, 0.47, 0.93); gun.add(sightR);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 24), metal); barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.2, -1.31); gun.add(barrel);
-  const bore = new THREE.Mesh(new THREE.CircleGeometry(0.045, 20), new THREE.MeshBasicMaterial({ color: 0x000000 })); bore.position.set(0, 0.2, -1.352); bore.rotation.y = Math.PI; gun.add(bore);
-  const guard = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.032, 10, 24, Math.PI), poly); guard.rotation.set(0, Math.PI / 2, Math.PI); guard.position.set(0, -0.14, -0.25); gun.add(guard);
-  const trig = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.05), metal); trig.position.set(0, -0.2, -0.2); trig.rotation.x = -0.3; gun.add(trig);
-}
-gun.scale.setScalar(0.72);
-gun.position.copy(GUN); gun.up.set(1, 0, 0); gun.lookAt(0, 0, 0); gun.rotateY(Math.PI); // muzzle (local −z) toward the butterfly
-const GUNQ = gun.quaternion.clone();
-const gunMats = []; gun.traverse((o) => { if (o.material) { o.material.transparent = true; gunMats.push(o.material); } });
-const gunLight = new THREE.PointLight(0x9ab8ff, 0, 10, 2); gunLight.position.copy(GUN).add(new THREE.Vector3(-1.2, 1.8, 2.2)); scene.add(gunLight);
-const MUZZLE = new THREE.Vector3(0, 0.2, -1.38).multiplyScalar(0.72).applyQuaternion(GUNQ).add(GUN);
-const DIR = MUZZLE.clone().negate().normalize(); // from the muzzle toward the butterfly
-const MEETP = MUZZLE.clone().multiplyScalar(0.17); // where they meet, on that line
-const UP_Y = new THREE.Vector3(0, 1, 0);
-const flash = sprite(glowTex("rgba(255,220,160,1)", "rgba(255,120,40,0)"), 3, 0); flash.position.copy(MUZZLE); scene.add(flash);
-const flashLight = new THREE.PointLight(0xffc080, 0, 16, 2); flashLight.position.copy(MUZZLE); scene.add(flashLight);
+// ---------- a soft studio environment, only for reflections on the bullet
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+envScene.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x05070c, side: THREE.BackSide })));
+for (const [x, y, z, c, w, h] of [[0, 9, 4, 0xffffff, 14, 3], [-10, 2, -2, 0x6aa8ff, 3, 10], [10, 1, 3, 0xffd2a0, 3, 8], [0, -8, -6, 0x223355, 12, 3]]) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); envScene.add(m); }
+const envMap = pmrem.fromScene(envScene, 0.04).texture;
 
-// ---------- the bullet, a trail, and slow shock rings
+// ---------- the bullet: a turned copper-jacketed projectile (lathe profile), coming straight at the butterfly along −z → +z
 const bullet = new THREE.Group(); scene.add(bullet);
-{ const brass = new THREE.MeshStandardMaterial({ color: 0xc8874a, roughness: 0.25, metalness: 1, emissive: 0x2a1406 });
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), brass); tip.scale.set(1, 2.2, 1); tip.rotation.x = Math.PI / 2; tip.position.z = 0.06; bullet.add(tip);
-  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.16, 24), brass); cyl.rotation.x = Math.PI / 2; cyl.position.z = -0.02; bullet.add(cyl); }
-const bLight = new THREE.PointLight(0xffb070, 0, 3, 2); bullet.add(bLight);
-const bGlow = sprite(glowTex("rgba(255,190,120,0.9)", "rgba(0,0,0,0)"), 0.9, 0); bullet.add(bGlow);
-const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.012, 1, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+{ const pts = []; const R0 = 0.034, LB = 0.06, LN = 0.075;
+  pts.push(new THREE.Vector2(0, 0)); pts.push(new THREE.Vector2(R0 * 0.82, 0)); pts.push(new THREE.Vector2(R0 * 0.97, 0.004)); // boat-tail base
+  pts.push(new THREE.Vector2(R0, 0.012)); pts.push(new THREE.Vector2(R0, LB * 0.55)); pts.push(new THREE.Vector2(R0 * 0.94, LB * 0.6)); pts.push(new THREE.Vector2(R0 * 0.94, LB * 0.68)); pts.push(new THREE.Vector2(R0, LB * 0.73)); // cannelure
+  pts.push(new THREE.Vector2(R0, LB));
+  for (let i = 1; i <= 20; i++) { const u = i / 20, rho = 2.2; // tangent ogive
+    const y = LN * u, r = Math.sqrt(rho * rho - Math.pow(y - 0, 2) * 0 - 0) ; const ro = R0 * (Math.sqrt(1 - Math.pow(u, 2.05)) * (1 - 0.06 * u)); pts.push(new THREE.Vector2(Math.max(0.0015, ro), LB + y)); }
+  pts.push(new THREE.Vector2(0, LB + LN + 0.001));
+  const geo = new THREE.LatheGeometry(pts, 64); geo.translate(0, -(LB + LN) / 2, 0); geo.rotateX(Math.PI / 2); // nose → +z
+  const copper = new THREE.MeshStandardMaterial({ color: 0xd08a52, roughness: 0.18, metalness: 1, envMap, envMapIntensity: 1.6 });
+  bullet.add(new THREE.Mesh(geo, copper)); }
+bullet.scale.setScalar(1.45);
+const bLight = new THREE.PointLight(0xffc89a, 0, 2.2, 2); bullet.add(bLight);
+const bGlow = sprite(glowTex("rgba(255,200,150,0.9)", "rgba(0,0,0,0)"), 0.45, 0); bullet.add(bGlow);
+// heat streak behind it and slow shock rings
+const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.001, 0.01, 1, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe6cc, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
 trail.rotation.x = Math.PI / 2; scene.add(trail);
-const rings = [...Array(7)].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.008, 8, 64), new THREE.MeshBasicMaterial({ color: 0xcfe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(m); return m; });
+const rings = [...Array(6)].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.004, 8, 64), new THREE.MeshBasicMaterial({ color: 0xcfe4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(m); return m; });
 
 // ---------- story clock
-const T_SHOT = 8.6, T_END = 15.0;
-// wing phase: integrate the flap rate; it slows to a dream at the shot
-const rate = (t) => lerp(3.0, 0.42, sm(T_SHOT, T_SHOT + 0.6, t));
+const T_IN = 7.4, T_SLOW = 9.0, T_END = 15.0;
+// wing phase: integrate the flap rate; it slows to a dream as the bullet closes in
+const rate = (t) => lerp(3.0, 0.42, sm(T_SLOW - 0.3, T_SLOW + 0.5, t));
 const PH = []; { let p = 0; for (let i = 0; i <= DUR * 120; i++) { PH.push(p); p += rate(i / 120) / 120 * Math.PI * 2; } }
 const phase = (t) => PH[Math.max(0, Math.min(PH.length - 1, Math.round(t * 120)))];
-// butterfly path: hovers, then after the shot flies up the line toward the gun, to meet the bullet
-const flyU = (t) => easeIO((t - 9.6) / (T_END - 9.6));
-const flyPos = (t) => MEETP.clone().multiplyScalar(0.88 * flyU(t));
-// bullet: progress along the line from the muzzle (0) to the meeting point (1): a crack of speed, then slow motion
-function bulletP(t) { if (t < T_SHOT) return 0; const u1 = Math.min(1, (t - T_SHOT) / 0.35); if (t < T_SHOT + 0.35) return 0.4 * (1 - Math.pow(1 - u1, 2));
-  const u = Math.min(1, (t - T_SHOT - 0.35) / (T_END - T_SHOT - 0.35)); return lerp(0.4, 0.875, 1 - Math.pow(1 - u, 1.25)); }
-const bulletAt = (p) => MUZZLE.clone().lerp(MEETP, p);
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+// butterfly: hovers, then flies forward (−z) toward the bullet
+const flyPos = (t) => v3(0, 0, -2.0 * easeIO((t - 9.4) / (T_END - 9.4)));
+// bullet: appears far ahead as a glint, closes fast, then slow motion
+const B0 = v3(0, 0.22, -46), BM = v3(0, 0.12, -2.45), DIR = BM.clone().sub(B0).normalize();
+function bulletP(t) { if (t < T_IN) return 0; if (t < T_SLOW) { const u = (t - T_IN) / (T_SLOW - T_IN); return 0.8 * (1 - Math.pow(1 - u, 1.6)); }
+  const u = Math.min(1, (t - T_SLOW) / (T_END - T_SLOW)); return lerp(0.8, 0.982, 1 - Math.pow(1 - u, 1.15)); }
+const bulletAt = (p) => B0.clone().lerp(BM, p);
 function cameraAt(t, fp) {
-  // 1) orbit once around the butterfly from above-ish (0.4 → 6.4), ending exactly behind it
+  // 1) orbit once around the butterfly (0.4 → 6.4), ending exactly behind it
   const ua = easeIO((t - 0.4) / 6.0), a = lerp(-0.5, Math.PI * 2, ua);
   const orbitPos = v3(Math.sin(a) * 5.2, 2.3 + 0.6 * Math.sin(ua * Math.PI), Math.cos(a) * 5.2);
   const orbitLook = v3(0, 0.1, 0);
-  // 2) behind it, rising a little; the look tips up so the gun appears at the top of the frame
-  const ur = easeIO((t - 6.4) / 1.8);
-  const backPos = v3(0, 0.4, 13), backLook = v3(0, 2.5, 0.6);
-  // 3) slow motion: drift in close, beside the line, keeping the butterfly and the bullet in frame
-  const uc = easeIO((t - (T_SHOT + 0.4)) / (T_END - T_SHOT - 0.2));
-  const closePos = fp.clone().add(v3(0.5, -0.9, 5.2)), closeLook = fp.clone().lerp(MUZZLE, 0.16);
+  // 2) behind it, close and low, looking ahead past it into the dark
+  const ur = easeIO((t - 6.4) / 1.6);
+  const backPos = v3(0, 2.6, 4.6), backLook = v3(0, -0.15, -2.2);
+  // 3) slow motion: the camera eases back a little so both the butterfly and the bullet stay in frame
+  const uc = easeIO((t - T_SLOW + 0.4) / (T_END - T_SLOW + 0.4));
+  const pullPos = v3(0, 2.5, fp.z + 4.6), pullLook = v3(0, -0.05, fp.z - 1.6);
   let pos = orbitPos.clone().lerp(backPos, ur), look = orbitLook.clone().lerp(backLook, ur);
-  pos.lerp(closePos, uc); look.lerp(closeLook, uc);
+  pos.lerp(pullPos, uc); look.lerp(pullLook, uc);
   return [pos, look]; }
 
 const st = { t: 0 };
 function render() { const t = st.t;
-  // stars twinkle
   starGroups.forEach((p, g) => { p.material.opacity = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * (0.9 + g * 0.55) + g * 1.7)); });
   // butterfly
-  const fp = flyPos(t), slow = sm(T_SHOT, T_SHOT + 0.6, t);
+  const fp = flyPos(t), slow = sm(T_SLOW - 0.3, T_SLOW + 0.5, t);
   const ph = phase(t), flap = 0.5 + 0.5 * Math.sin(ph);
   fly.position.copy(fp).add(v3(0, 0.06 * Math.sin(ph) * (1 - slow * 0.6) + 0.05 * Math.sin(t * 0.7), 0));
-  fly.rotation.set(-0.08 + 0.05 * Math.sin(ph + 0.6) + 1.15 * sm(9.2, 11, t), 0, 0.04 * Math.sin(t * 0.5));
-  for (const w of wings) { const ang = lerp(-0.25, 1.05, flap); w.g.rotation.z = ang * w.s; w.hw.rotation.z = 0; w.g.rotation.x = 0.05 * Math.sin(ph + 1.2); }
+  fly.rotation.set(-0.08 + 0.05 * Math.sin(ph + 0.6), 0, 0.04 * Math.sin(t * 0.5));
+  for (const w of wings) { const ang = lerp(-0.25, 1.05, flap); w.g.rotation.z = ang * w.s; w.g.rotation.x = 0.05 * Math.sin(ph + 1.2); }
   flyGlow.position.copy(fly.position); flyGlow.material.opacity = 0.28 + 0.1 * flap;
   key.position.copy(fp).add(v3(1.2, 1.5, 1.8));
-  // gun fades in out of the dark, recoils at the shot
-  const gIn = sm(6.9, 8.0, t); gunMats.forEach((m) => { m.opacity = gIn; }); gun.visible = gIn > 0.001;
-  gunLight.intensity = 1.6 * gIn;
-  const rec = t > T_SHOT ? Math.exp(-(t - T_SHOT) * 10) * Math.min(1, (t - T_SHOT) * 40) : 0;
-  gun.position.copy(GUN).addScaledVector(DIR, -rec * 0.35); gun.quaternion.copy(GUNQ); gun.rotateX(rec * 0.25);
-  const fl = t > T_SHOT ? Math.exp(-(t - T_SHOT) * 14) : 0; flash.material.opacity = fl; flash.scale.setScalar(2 + 3 * fl); flashLight.intensity = 12 * fl;
   // bullet
-  const bp = bulletP(t), shot = t >= T_SHOT, bpos = bulletAt(bp);
-  bullet.visible = shot; bullet.position.copy(bpos); bullet.quaternion.setFromUnitVectors(v3(0, 0, 1), DIR); bullet.rotateZ(t * 6);
-  bLight.intensity = shot ? 1.4 : 0; bGlow.material.opacity = shot ? 0.55 : 0;
-  const tlen = Math.max(0.001, Math.min(1.6, bpos.distanceTo(MUZZLE)));
-  trail.scale.set(1, tlen, 1); trail.quaternion.setFromUnitVectors(UP_Y, DIR); trail.position.copy(bpos).addScaledVector(DIR, -tlen / 2);
-  trail.material.opacity = shot ? 0.16 * sm(T_SHOT, T_SHOT + 0.2, t) : 0;
-  rings.forEach((r, i) => { const born = T_SHOT + 0.35 + i * 0.85, age = t - born; if (age < 0 || !shot) { r.material.opacity = 0; return; }
-    const u = Math.min(1, age / 2.4); r.position.copy(bulletAt(bulletP(born))); r.quaternion.setFromUnitVectors(v3(0, 0, 1), DIR); r.scale.setScalar(0.06 + 0.32 * u); r.material.opacity = 0.3 * (1 - u); });
+  const on = sm(T_IN, T_IN + 0.6, t), bp = bulletP(t), bpos = bulletAt(bp);
+  bullet.visible = t >= T_IN; bullet.position.copy(bpos); bullet.rotation.set(0, 0, t * 5);
+  const far = 1 - sm(0.3, 0.85, bp); // far away it is a glint; up close the glow fades back
+  bLight.intensity = 0.8 * on; bGlow.material.opacity = on * (0.35 + 0.5 * far); bGlow.scale.setScalar(0.3 + 1.6 * far);
+  const tlen = Math.max(0.001, 0.9 * on);
+  trail.scale.set(1, tlen, 1); trail.position.copy(bpos).addScaledVector(DIR, -tlen / 2 - 0.06); trail.material.opacity = 0.14 * on * sm(T_SLOW - 0.5, T_SLOW + 0.5, t);
+  rings.forEach((r, i) => { const born = T_SLOW + 0.2 + i * 0.95, age = t - born; if (age < 0) { r.material.opacity = 0; return; }
+    const u = Math.min(1, age / 2.6); r.position.copy(bulletAt(bulletP(born))); r.rotation.set(0, 0, 0); r.scale.setScalar(0.04 + 0.22 * u); r.material.opacity = 0.28 * (1 - u); });
   // camera
   const [pos, look] = cameraAt(t, fp); camera.position.copy(pos); camera.lookAt(look);
-  camera.fov = lerp(38, 34, sm(T_SHOT + 0.5, T_END, t)); camera.updateProjectionMatrix();
+  camera.fov = 38; camera.updateProjectionMatrix();
   renderer.render(scene, camera); }
 
 window.__timelines = window.__timelines || {};
@@ -227,10 +197,6 @@ const tl = gsap.timeline({ paused: true });
 tl.to(st, { t: DUR, duration: DUR, ease: "none", onUpdate: render }, 0);
 tl.fromTo("#fade", { opacity: 1 }, { opacity: 0, duration: 1.4, ease: "sine.out" }, 0);
 tl.to("#fade", { opacity: 1, duration: 0.9, ease: "sine.in" }, 15.1);
-// text 1 during the orbit, word by word; text 2 in slow motion
-tl.fromTo("#t1 span", { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, stagger: 0.28, ease: "sine.out" }, 1.6);
-tl.to("#t1 span", { opacity: 0, filter: "blur(8px)", duration: 0.6, ease: "sine.in" }, 6.6);
-tl.fromTo("#t2 span", { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, stagger: 0.38, ease: "sine.out" }, 11.6);
 window.__timelines["main"] = tl;
 render();
 </script>
